@@ -37,6 +37,8 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Upload via FTPS
+        # FTP情報が未登録の間はビルド確認だけで終える
+        if: ${{ vars.FTP_SERVER_DIR != '' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
