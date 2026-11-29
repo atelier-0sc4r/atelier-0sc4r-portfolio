@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('works', ({ data }) => !data.draft);
+  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+}
+
+const { work } = Astro.props;
+const { Content } = await render(work);
+---
+
+<Base title={work.data.title} description={work.data.summary}>
+  <main>
+    <p><a href="/">← Top</a></p>
+    <h1>{work.data.title}</h1>
+    <p><time datetime={work.data.date.toISOString()}>{work.data.date.toLocaleDateString('ja-JP')}</time></p>
+    {work.data.cover && <Image src={work.data.cover} alt={work.data.coverAlt ?? ''} width={1200} />}
+    <Content />
+    {
+      work.data.links.length > 0 && (
+        <ul>
+          {work.data.links.map((l) => (
+            <li>
+              <a href={l.url} rel="noopener">{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+</Base>

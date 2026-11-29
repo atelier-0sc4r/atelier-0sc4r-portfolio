@@ -1,0 +1,65 @@
+# Sveltia CMS 設定
+# ログイン：管理画面の「Sign In with Token」に GitHub の Fine-grained トークン
+#   （このリポジトリのみ / Contents: Read and write）を入力
+# ローカル編集：npm run dev 中に http://localhost:4321/admin/ を Chrome/Edge で開き
+#   「Work with Local Repository」でこのフォルダを選択
+backend:
+  name: github
+  repo: atelier-0sc4r/atelier-0sc4r-portfolio
+  branch: main
+  commit_messages:
+    create: 'content: {{collection}} 「{{slug}}」を追加'
+    update: 'content: {{collection}} 「{{slug}}」を更新'
+    delete: 'content: {{collection}} 「{{slug}}」を削除'
+    uploadMedia: 'media: {{path}} をアップロード'
+    deleteMedia: 'media: {{path}} を削除'
+
+locale: ja
+
+media_folder: public/images
+public_folder: /images
+
+collections:
+  - name: works
+    label: 作品
+    label_singular: 作品
+    folder: src/content/works
+    create: true
+    slug: '{{slug}}'
+    # 画像は記事と同じ場所の images/ に置き、Astro の画像最適化を通す
+    media_folder: images
+    public_folder: ./images
+    sortable_fields: [date, title]
+    view_filters:
+      - label: 公開中
+        field: draft
+        pattern: false
+      - label: 下書き
+        field: draft
+        pattern: true
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: date, label: 日付, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
+      - name: category
+        label: カテゴリ
+        widget: select
+        options:
+          - { label: Web, value: web }
+          - { label: 3D, value: 3d }
+          - { label: アバター, value: avatar }
+          - { label: ギミック, value: gimmick }
+          - { label: その他, value: other }
+      - { name: summary, label: 概要（160字以内）, widget: text, pattern: ['^[\s\S]{1,160}$', '160字以内にしてください'] }
+      - { name: cover, label: カバー画像, widget: image, required: false }
+      - { name: coverAlt, label: カバー画像の説明（alt）, widget: string, required: false }
+      - { name: tags, label: タグ, widget: list, required: false }
+      - name: links
+        label: リンク
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: 表示名, widget: string }
+          - { name: url, label: URL, widget: string }
+      - { name: featured, label: トップで目立たせる, widget: boolean, default: false }
+      - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
+      - { name: body, label: 本文, widget: markdown }

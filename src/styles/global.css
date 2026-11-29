@@ -1,0 +1,58 @@
+/*
+  仮スタイル。デザイン方針（DESIGN.md）を Impeccable で決めた後に置き換える。
+*/
+:root {
+  --bg: oklch(98% 0.005 300);
+  --fg: oklch(22% 0.02 300);
+  --muted: oklch(50% 0.02 300);
+  --space: clamp(1rem, 2.5vw, 2rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(16% 0.015 300);
+    --fg: oklch(94% 0.01 300);
+    --muted: oklch(70% 0.02 300);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--space);
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

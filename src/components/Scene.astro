@@ -1,0 +1,112 @@
+---
+/**
+ * Three.js シーンの雛形（アイランド）。
+ * - 画面に入るまで three を読み込まない（初期表示の JS はほぼゼロ）
+ * - WebGPU が使えれば WebGPU、無理なら WebGL2 に自動フォールバック
+ * - ピクセル比の上限、画面外・タブ非表示で描画停止
+ * - prefers-reduced-motion では静止表示
+ * 表現の中身はデザイン方針が決まってから差し替える。
+ */
+interface Props {
+  label: string;
+  maxDpr?: number;
+}
+const { label, maxDpr = 1.5 } = Astro.props;
+---
+
+<three-scene data-max-dpr={maxDpr}>
+  <canvas aria-label={label} role="img"></canvas>
+</three-scene>
+
+<style>
+  three-scene {
+    display: block;
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    contain: strict;
+  }
+  canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+</style>
+
+<script>
+  class ThreeScene extends HTMLElement {
+    #dispose?: () => void;
+    #io?: IntersectionObserver;
+
+    connectedCallback() {
+      this.#io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            this.#io?.disconnect();
+            this.#start();
+          }
+        },
+        { rootMargin: '200px' },
+      );
+      this.#io.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.#io?.disconnect();
+      this.#dispose?.();
+    }
+
+    async #start() {
+      const canvas = this.querySelector('canvas');
+      if (!canvas) return;
+      const maxDpr = Number(this.dataset.maxDpr ?? 1.5);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const THREE = await import('three/webgpu');
+      const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: true });
+      await renderer.init();
+      renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0, 0, 4);
+
+      const mesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1, 3),
+        new THREE.MeshStandardNodeMaterial({ color: 0xb8a3d9, roughness: 0.35, metalness: 0.1 }),
+      );
+      scene.add(mesh);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x302040, 2));
+
+      const resize = () => {
+        const { clientWidth: w, clientHeight: h } = canvas;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+      resize();
+
+      let visible = true;
+      const vis = new IntersectionObserver((e) => (visible = e[0]?.isIntersecting ?? true));
+      vis.observe(this);
+
+      renderer.setAnimationLoop((t: number) => {
+        if (!visible || document.hidden) return;
+        if (!reduced) mesh.rotation.set(t * 0.0002, t * 0.0003, 0);
+        renderer.render(scene, camera);
+      });
+
+      this.#dispose = () => {
+        renderer.setAnimationLoop(null);
+        ro.disconnect();
+        vis.disconnect();
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+        renderer.dispose();
+      };
+    }
+  }
+
+  if (!customElements.get('three-scene')) customElements.define('three-scene', ThreeScene);
+</script>

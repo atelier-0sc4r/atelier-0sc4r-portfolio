@@ -1,0 +1,28 @@
+# build
+dist/
+.astro/
+
+# deps
+node_modules/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# 販売用の元データは置かない（展示用に作り直した軽量版のみ public/ へ）
+*.blend
+*.blend1
+*.unitypackage
+*.spp
+*.fbx
+*.psd
+
+# Impeccable のエンジンバイナリ（ランチャーが取得・検証する）
+.claude/skills/impeccable/scripts/bin/

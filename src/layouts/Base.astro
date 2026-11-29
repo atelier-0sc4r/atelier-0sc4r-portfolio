@@ -1,0 +1,36 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'ATELIER OSC4R',
+  description = 'ATELIER OSC4R — おすかー のポートフォリオ',
+} = Astro.props;
+const pageTitle = title === 'ATELIER OSC4R' ? title : `${title} | ATELIER OSC4R`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
