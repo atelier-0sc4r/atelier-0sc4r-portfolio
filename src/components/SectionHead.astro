@@ -1,0 +1,53 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  index?: number;
+  total?: number;
+  name?: string;
+  level?: 1 | 2;
+}
+const { id, title, index, total, name, level = 2 } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+
+<div class="head">
+  <div class="left">
+    <Tag id={id}>{title}</Tag>
+    {
+      index && total && (
+        <span class="label">
+          [ <b>{String(index).padStart(2, '0')}</b> / {String(total).padStart(2, '0')} ] · {name}
+        </span>
+      )
+    }
+  </div>
+  <slot name="right" />
+</div>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 24px;
+    margin-bottom: 22px;
+  }
+  .left {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font-size: clamp(38px, 4vw, 52px);
+    line-height: 1;
+  }
+  b {
+    font-weight: 400;
+    color: var(--paper);
+  }
+</style>

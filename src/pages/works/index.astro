@@ -1,0 +1,223 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Arrow from '../../components/Arrow.astro';
+import { categories, categoryLabel, getNumberedWorks, workDate } from '../../data/site';
+
+const works = await getNumberedWorks();
+const rows = await Promise.all(
+  works.map(async ({ work, code }) => ({
+    code,
+    id: work.id,
+    title: work.data.title,
+    subtitle: work.data.subtitle,
+    category: work.data.category,
+    role: work.data.role,
+    date: workDate(work),
+    iso: work.data.date.toISOString().slice(0, 10),
+    img: work.data.cover ? (await getImage({ src: work.data.cover, width: 280, height: 280, format: 'webp' })).src : null,
+  })),
+);
+const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
+---
+
+<Base title="Works" description="Atelier 0sc4r の作品一覧 — 3D アセット、ギミック、アバター、Web、ロゴ。">
+  <div class="page">
+    <SectionHead id="works-title" title="Works" level={1}>
+      <span slot="right" class="label">{rows.length} WORKS</span>
+    </SectionHead>
+
+    <nav class="filters" aria-label="Categories">
+      <a href="#all" class="chip" data-filter="all" aria-current="true">ALL <span>{String(rows.length).padStart(2, '0')}</span></a>
+      {
+        groups.map((g) => (
+          <a href={`#${g.key}`} class="chip" data-filter={g.key}>
+            {g.label} <span>{String(rows.filter((r) => r.category === g.key).length).padStart(2, '0')}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div id="all">
+      {
+        groups.map((g) => (
+          <section id={g.key} class="group" data-group={g.key} aria-labelledby={`g-${g.key}`}>
+            <h2 id={`g-${g.key}`} class="label">
+              {g.label}
+            </h2>
+            <ol class="rows">
+              {rows
+                .filter((r) => r.category === g.key)
+                .map((r) => (
+                  <li>
+                    <a class="row" href={`/works/${r.id}/`}>
+                      <span class="r-no">{r.code}</span>
+                      {r.img ? <img src={r.img} alt="" width="140" height="140" loading="lazy" /> : <span class="r-img" />}
+                      <span class="r-title">
+                        <span class="name">{r.title}</span>
+                        {r.subtitle && (
+                          <span class="sub" lang="ja">
+                            {r.subtitle}
+                          </span>
+                        )}
+                      </span>
+                      <span class="r-cat">{r.role ?? categoryLabel[r.category]}</span>
+                      <time class="r-date" datetime={r.iso}>
+                        {r.date}
+                      </time>
+                      <span class="r-arrow">
+                        <Arrow />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: calc(var(--header-h) + 36px) var(--gutter) 64px;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .chip {
+    display: inline-flex;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgb(236 235 230 / 0.3);
+    border-radius: 9999px;
+    font: 12px / 1.3 var(--f-small);
+    letter-spacing: 0.08em;
+  }
+  .chip span {
+    color: var(--mute);
+  }
+  .chip:hover,
+  .chip[aria-current='true'] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .chip[aria-current='true'] span {
+    color: #5d5c58;
+  }
+  .filters {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .group[hidden] {
+    display: none;
+  }
+  .group + .group {
+    margin-top: 36px;
+  }
+  .group h2 {
+    margin: 0 0 10px;
+    font: 12px / 1 var(--f-small);
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(236 235 230 / 0.5);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 72px 140px minmax(0, 1fr) 120px 100px 20px;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    padding: 12px clamp(12px, 1.6vw, 24px);
+    border-bottom: 1px solid rgb(236 235 230 / 0.16);
+    transition: background-color 0.3s var(--ease-out);
+  }
+  .row:hover {
+    background: rgb(236 235 230 / 0.05);
+  }
+  .row:hover .r-arrow {
+    color: var(--lime);
+  }
+  .row img,
+  .r-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    filter: grayscale(0.6);
+    transition: filter 0.4s var(--ease-out);
+  }
+  .row:hover img {
+    filter: none;
+  }
+  .r-no,
+  .r-cat,
+  .r-date {
+    font: 12px / 1 var(--f-small);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .r-no {
+    color: var(--lime);
+  }
+  .r-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+  }
+  .name {
+    font: 400 clamp(18px, 1.8vw, 24px) / 1.15 var(--f-head);
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--mute);
+  }
+  .r-arrow {
+    color: var(--mute);
+  }
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: 88px minmax(0, 1fr) 16px;
+    }
+    .row img,
+    .r-img {
+      width: 88px;
+      height: 88px;
+    }
+    .r-no,
+    .r-cat,
+    .r-date {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // クリックしたカテゴリだけを表示する（JS なしでは各カテゴリへのアンカーとして動く）
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('.filters [data-filter]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const filters = document.querySelector<HTMLElement>('.filters');
+  const apply = (key: string, scroll: boolean) => {
+    const k = groups.some((g) => g.dataset.group === key) ? key : 'all';
+    groups.forEach((g) => (g.hidden = k !== 'all' && g.dataset.group !== k));
+    chips.forEach((c) => (c.dataset.filter === k ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    if (scroll) filters?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  chips.forEach((c) =>
+    c.addEventListener('click', (e) => {
+      e.preventDefault();
+      const k = c.dataset.filter!;
+      history.replaceState(null, '', k === 'all' ? location.pathname : `#${k}`);
+      apply(k, true);
+    }),
+  );
+  apply(location.hash.slice(1), false);
+</script>

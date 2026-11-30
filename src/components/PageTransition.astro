@@ -1,0 +1,85 @@
+---
+/**
+ * ページ遷移：黒いドットがディザ状にふくらんで画面を覆い、次のページで縮んで消える。
+ * サイト内リンクだけ。prefers-reduced-motion では何もしない。
+ */
+---
+
+<div class="pt" aria-hidden="true"></div>
+
+<style>
+  @property --r1 {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --r2 {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  .pt {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    pointer-events: none;
+    /* 2 枚の格子を半マスずらして重ね、ディザ（網点）に見せる */
+    background-image:
+      radial-gradient(circle, #0b0b0c var(--r1), transparent calc(var(--r1) + 0.6px)),
+      radial-gradient(circle, #0b0b0c var(--r2), transparent calc(var(--r2) + 0.6px));
+    background-size: 12px 12px;
+    background-position:
+      0 0,
+      6px 6px;
+    transition:
+      --r1 0.42s cubic-bezier(0.65, 0, 0.35, 1),
+      --r2 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.08s;
+  }
+  :global(html.pt-cover) .pt,
+  :global(html.pt-in) .pt {
+    --r1: 9px;
+    --r2: 9px;
+    pointer-events: auto;
+  }
+  :global(html.pt-in) .pt {
+    transition: none;
+  }
+</style>
+
+<script>
+  const html = document.documentElement;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 入り：覆われた状態から縮めて消す
+  if (html.classList.contains('pt-in')) {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        html.classList.remove('pt-in');
+      }),
+    );
+  }
+  try {
+    sessionStorage.removeItem('osc:pt');
+  } catch {}
+
+  // 出：サイト内リンクのクリックで覆ってから移動
+  document.addEventListener('click', (e) => {
+    if (reduced() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest('a');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname.startsWith('/admin')) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // 同じページ内のアンカー
+    e.preventDefault();
+    html.classList.add('pt-cover');
+    try {
+      sessionStorage.setItem('osc:pt', '1');
+    } catch {}
+    setTimeout(() => (location.href = url.href), 520);
+  });
+
+  // 戻るボタン（bfcache）で戻ったときは覆いを外す
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) html.classList.remove('pt-cover', 'pt-in');
+  });
+</script>

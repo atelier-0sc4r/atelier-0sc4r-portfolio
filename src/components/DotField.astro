@@ -1,0 +1,121 @@
+---
+/**
+ * ファーストビューの背景ドット。マウスに関係なくゆっくり波打ち、
+ * カーソルや [data-dot-light] 要素のまわりではさらに大きく明るくなる。
+ * 親要素いっぱいに敷く。画面外・タブ非表示で停止、prefers-reduced-motion では静止。
+ */
+---
+
+<canvas class="dot-field" aria-hidden="true"></canvas>
+
+<style>
+  .dot-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const STEP = 16;
+  document.querySelectorAll<HTMLCanvasElement>('canvas.dot-field').forEach((canvas) => {
+    const ctx = canvas.getContext('2d');
+    const host = canvas.parentElement;
+    if (!ctx || !host) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let visible = true;
+    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, s: 0, ts: 0 };
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      if (reduced) draw(0);
+    };
+
+    const lights = () => {
+      const hb = host.getBoundingClientRect();
+      const out: { x: number; y: number; r: number; a: number }[] = [];
+      host.querySelectorAll<HTMLElement>('[data-dot-light]').forEach((el) => {
+        const b = el.getBoundingClientRect();
+        out.push({ x: b.left - hb.left + b.width / 2, y: b.top - hb.top + b.height / 2, r: Number(el.dataset.dotLight) || b.width, a: 0.18 });
+      });
+      if (pointer.s > 0.01) out.push({ x: pointer.x - hb.left, y: pointer.y - hb.top, r: 220, a: 0.45 * pointer.s });
+      return out;
+    };
+
+    function draw(t: number) {
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx!.clearRect(0, 0, W, H);
+      ctx!.fillStyle = '#ecebe6';
+      const ls = lights();
+      const cols = Math.ceil(W / STEP);
+      const rows = Math.ceil(H / STEP);
+      for (let i = 0; i <= cols; i++) {
+        const x = i * STEP + STEP / 2;
+        for (let j = 0; j <= rows; j++) {
+          const y = j * STEP + STEP / 2;
+          // 2 本の波を重ねる（斜めにゆっくり進む）
+          const w1 = Math.sin(x * 0.006 + y * 0.004 - t * 0.55);
+          const w2 = Math.sin(x * 0.0025 - y * 0.007 + t * 0.35);
+          let k = Math.max(0, (w1 + w2) * 0.5); // 0..1
+          k = k * k;
+          let a = 0.08 + 0.16 * k;
+          let r = 0.7 + 0.9 * k;
+          for (const l of ls) {
+            const d = Math.hypot(x - l.x, y - l.y) / l.r;
+            if (d >= 1) continue;
+            const s = (1 - d) * (1 - d) * (3 - 2 * (1 - d));
+            a += l.a * s;
+            r += 1.1 * s;
+          }
+          ctx!.globalAlpha = Math.min(0.75, a);
+          ctx!.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    const loop = (now: number) => {
+      requestAnimationFrame(loop);
+      if (!visible || document.hidden) return;
+      pointer.x += (pointer.tx - pointer.x) * 0.18;
+      pointer.y += (pointer.ty - pointer.y) * 0.18;
+      pointer.s += (pointer.ts - pointer.s) * 0.08;
+      draw(now / 1000);
+    };
+
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver((e) => (visible = e[0]?.isIntersecting ?? true)).observe(canvas);
+    resize();
+
+    if (!reduced) {
+      if (matchMedia('(pointer: fine)').matches) {
+        addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType !== 'mouse') return;
+            if (pointer.s < 0.01) {
+              pointer.x = e.clientX;
+              pointer.y = e.clientY;
+            }
+            pointer.tx = e.clientX;
+            pointer.ty = e.clientY;
+            pointer.ts = 1;
+          },
+          { passive: true },
+        );
+        document.documentElement.addEventListener('pointerleave', () => (pointer.ts = 0));
+      }
+      requestAnimationFrame(loop);
+    }
+  });
+</script>
