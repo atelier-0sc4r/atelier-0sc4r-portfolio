@@ -64,7 +64,7 @@ collections:
         fields:
           - { name: label, label: 表示名, widget: string }
           - { name: url, label: URL, widget: string }
-      - { name: featured, label: トップで目立たせる, widget: boolean, default: false }
+      - { name: featured, label: トップで目立たせる, widget: boolean, default: false, hint: オンにすると、トップの Works の先頭に並びます（オンが複数なら新しい順） }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
       - { name: body, label: 本文, widget: markdown }
 

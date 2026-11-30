@@ -25,8 +25,9 @@ const toItem = async ({ work, no, code }: (typeof works)[number]): Promise<CdIte
   };
 };
 const latest = (await Promise.all(works.slice(0, 4).map(toItem))).filter((x): x is CdItem => !!x);
-// Works のサムネイル：カテゴリを問わず新しい順に 6 件
-const thumbs = (await Promise.all(works.slice(0, 6).map(toItem))).filter((x): x is CdItem => !!x);
+// Works のサムネイル：「トップで目立たせる」をオンにした作品を先頭に、残りは新しい順で 6 件（works はもともと新しい順）
+const ordered = [...works.filter((w) => w.work.data.featured), ...works.filter((w) => !w.work.data.featured)];
+const thumbs = (await Promise.all(ordered.slice(0, 6).map(toItem))).filter((x): x is CdItem => !!x);
 const first = latest[0];
 
 const counts = categories
