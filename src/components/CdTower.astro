@@ -1,0 +1,794 @@
+---
+/**
+ * CD の塔 — 最新作を CD ケースとして縦に積み、ゆっくり流し続ける。
+ * - 商品画像は「盤面の印刷」。上に半透明のスリーブ（ロゴ・番号・タイトル・バーコード）を重ねる
+ * - 表示中の 1 枚は白い線のフレームで囲み、盤面が少し滑り出る。ケースはカーソルの方へゆらゆら向く
+ * - マウスは縦ドラッグ、タッチは横スワイプで送れる（縦スワイプはページのスクロールのまま）
+ * - three（WebGL）は画面に入ってから読み込む。JS なし・WebGL なしでも HTML のリストで作品へ行ける
+ * - ピクセル比の上限 1.5、画面外・タブ非表示で停止、prefers-reduced-motion では流さない
+ */
+import logoMark from '../assets/logo-mark.svg?url';
+import barcode from '../assets/barcode.svg?url';
+
+export interface CdItem {
+  no: string;
+  code: string;
+  title: string;
+  category: string;
+  date: string;
+  href: string;
+  img: string;
+  alt: string;
+  booth?: string;
+}
+interface Props {
+  items: CdItem[];
+  class?: string;
+}
+const { items, class: className } = Astro.props;
+const first = items[0];
+---
+
+<cd-tower
+  class:list={['tower', className]}
+  data-items={JSON.stringify(items)}
+  data-logo={logoMark}
+  data-barcode={barcode}
+>
+  <canvas aria-hidden="true"></canvas>
+
+  <ol class="list" aria-label="Latest works">
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={item.href} data-index={i}>
+            <img src={item.img} alt={item.alt} width="512" height="512" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <span class="sr-only">
+              {item.code} {item.title} — {item.category}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="frame" aria-hidden="true" data-dot-light="420">
+    <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <span class="tag tag-l">NOW SHOWING ── <b data-f="code">{first?.code}</b></span>
+    <span class="tag tag-r">● LATEST {items.length}</span>
+    <span class="ticks">{Array.from({ length: 46 }, (_, i) => <i class={i % 5 === 0 ? 'l' : ''}></i>)}</span>
+    <span class="foot">
+      <span class="f-title" data-f="title">{first?.title}</span>
+      <span class="f-cat" data-f="category">{first?.category}</span>
+      <span class="segs">{items.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</span>
+      <span class="f-count"><b data-f="pos">1</b> / {items.length}</span>
+    </span>
+  </div>
+</cd-tower>
+
+<style>
+  .tower {
+    --s: min(56svh, 540px);
+    --cy: 49%;
+    display: block;
+    position: relative;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    touch-action: pan-y;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .tower.is-3d canvas {
+    opacity: 1;
+  }
+
+  /* HTML のリスト（JS なし・WebGL なしの表示。3D のときはキーボード用に残す） */
+  .list {
+    position: absolute;
+    left: 50%;
+    top: var(--cy);
+    width: var(--s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translate(-50%, calc(var(--s) / -2));
+  }
+  .list li + li {
+    display: none;
+  }
+  .list a {
+    display: block;
+    border: 1px solid var(--line-strong);
+  }
+  .list img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .tower.is-3d .list {
+    pointer-events: none;
+  }
+  .tower.is-3d .list li {
+    display: block;
+  }
+  .tower.is-3d .list a {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+  }
+
+  /* 表示中フレーム */
+  .frame {
+    --pad: 34px;
+    position: absolute;
+    left: 50%;
+    top: var(--cy);
+    width: calc(var(--s) + var(--pad) * 2);
+    height: calc(var(--s) + var(--pad) * 2 + 46px);
+    transform: translate(-50%, calc(var(--s) / -2 - var(--pad)));
+    border: 1px solid rgb(236 235 230 / 0.18);
+    pointer-events: none;
+    font: 11px / 1 var(--f-small);
+    letter-spacing: 0.14em;
+  }
+  .c {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid rgb(236 235 230 / 0.85);
+  }
+  .tl {
+    left: -1px;
+    top: -1px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .tr {
+    right: -1px;
+    top: -1px;
+    border-width: 1.5px 1.5px 0 0;
+  }
+  .bl {
+    left: -1px;
+    bottom: -1px;
+    border-width: 0 0 1.5px 1.5px;
+  }
+  .br {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .tag {
+    position: absolute;
+    top: -6px;
+    padding: 0 8px;
+    background: var(--ink);
+  }
+  .tag b {
+    font-weight: 400;
+  }
+  .tag-l {
+    left: 22px;
+  }
+  .tag-r {
+    right: 22px;
+    color: var(--lime);
+  }
+  .ticks {
+    position: absolute;
+    right: -16px;
+    top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ticks i {
+    display: block;
+    width: 5px;
+    height: 1px;
+    background: rgb(236 235 230 / 0.35);
+  }
+  .ticks i.l {
+    width: 10px;
+    background: rgb(236 235 230 / 0.7);
+  }
+  .foot {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .f-title {
+    font: 400 22px / 1 var(--f-head);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .f-cat,
+  .f-count {
+    color: var(--mute);
+    white-space: nowrap;
+  }
+  .f-count b {
+    font-weight: 400;
+  }
+  .segs {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+  .segs i {
+    flex: 1;
+    height: 6px;
+    background: rgb(236 235 230 / 0.18);
+    transition: background-color 0.4s var(--ease-out);
+  }
+  .segs i.on {
+    background: var(--paper);
+  }
+  @media (max-width: 700px) {
+    .tower {
+      --s: min(77vw, 42svh);
+      --cy: 44%;
+    }
+    .frame {
+      --pad: 18px;
+      height: calc(var(--s) + var(--pad) * 2 + 40px);
+    }
+    .ticks,
+    .tag-r,
+    .f-cat {
+      display: none;
+    }
+    .foot {
+      bottom: 10px;
+      gap: 10px;
+    }
+    .f-title {
+      font-size: 17px;
+    }
+    .segs i {
+      height: 5px;
+    }
+  }
+</style>
+
+<script>
+  import type * as THREE from 'three';
+  type Item = { no: string; code: string; title: string; category: string; date: string; href: string; img: string; booth?: string };
+
+  const DEG = Math.PI / 180;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const PAPER = '#ecebe6';
+
+  const loadImage = (src: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  /** スリーブ（ケース前面の印刷フィルム）。単位 u = ケース一辺 */
+  function drawSleeve(item: Item, logo: HTMLImageElement, bar: HTMLImageElement, U = 1024) {
+    const W = Math.round(U * 0.895);
+    const H = Math.round(U * 0.94);
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d')!;
+    const f = (k: number) => k * U;
+    g.fillStyle = 'rgba(11,11,12,0.6)';
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(236,235,230,0.16)';
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, W - 2, H - 2);
+
+    g.fillStyle = PAPER;
+    g.textBaseline = 'middle';
+    // 上段：ロゴ＋名前／番号
+    const lw = f(0.09);
+    const lh = (lw * logo.naturalHeight) / (logo.naturalWidth || 1);
+    const rowY = f(0.06);
+    g.drawImage(logo, f(0.04), rowY - lh / 2, lw, lh);
+    g.font = `${f(0.026)}px DotGothic16`;
+    g.fillText('Atelier 0sc4r', f(0.04) + lw + f(0.02), rowY);
+    g.font = `${f(0.028)}px DotGothic16`;
+    g.textAlign = 'right';
+    g.fillText(item.code, W - f(0.04), rowY);
+    g.textAlign = 'left';
+
+    g.fillStyle = 'rgba(236,235,230,0.35)';
+    g.fillRect(f(0.04), f(0.105), W - f(0.08), 2);
+    g.fillRect(f(0.04), H - f(0.07), W - f(0.08), 2);
+
+    // 縦書きのクレジット
+    g.save();
+    g.translate(W - f(0.03), f(0.14));
+    g.rotate(Math.PI / 2);
+    g.fillStyle = 'rgba(236,235,230,0.6)';
+    g.font = `${f(0.019)}px DotGothic16`;
+    g.textBaseline = 'middle';
+    g.fillText(`DISCOGRAPHY ── ${item.date}`, 0, 0);
+    g.restore();
+
+    // 大きな番号とタイトル
+    g.fillStyle = PAPER;
+    g.textBaseline = 'alphabetic';
+    g.font = `${f(0.38)}px "Bitcount Single"`;
+    g.fillText(item.no, f(0.05), H - f(0.185));
+    g.font = `${f(0.05)}px "Bitcount Single"`;
+    g.fillText(item.title, f(0.042), H - f(0.09), W - f(0.12));
+
+    // 下段：バーコード／カテゴリ／s・l・i
+    const by = H - f(0.04);
+    g.drawImage(bar, f(0.04), by - f(0.016), f(0.24), f(0.032));
+    g.textBaseline = 'middle';
+    g.font = `${f(0.022)}px DotGothic16`;
+    g.textAlign = 'center';
+    g.fillText(item.category, W * 0.56, by);
+    g.textAlign = 'right';
+    g.fillText('s / l / i', W - f(0.04), by);
+    const tw = g.measureText('s / l / i').width;
+    g.fillStyle = '#c6f432';
+    g.fillRect(W - f(0.04) - tw - f(0.026), by - f(0.007), f(0.014), f(0.014));
+    return c;
+  }
+
+  /** 盤面。商品画像を印刷として半分だけ見せ、円周テキストと中央の穴を描く */
+  function drawDisc(item: Item, photo: HTMLImageElement, N = 1024) {
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d')!;
+    const r = N / 2;
+    g.save();
+    g.beginPath();
+    g.arc(r, r, r - 1, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = '#1a1a1c';
+    g.fillRect(0, 0, N, N);
+    g.globalAlpha = 0.5;
+    g.filter = 'saturate(0.75) contrast(1.05)';
+    g.drawImage(photo, 0, 0, N, N);
+    g.filter = 'none';
+    g.globalAlpha = 1;
+    // 溝
+    g.strokeStyle = 'rgba(255,255,255,0.035)';
+    g.lineWidth = 1.5;
+    for (let rr = r * 0.32; rr < r; rr += 5) {
+      g.beginPath();
+      g.arc(r, r, rr, 0, Math.PI * 2);
+      g.stroke();
+    }
+    // 光の筋
+    if ('createConicGradient' in g) {
+      const cg = g.createConicGradient(210 * DEG, r, r);
+      cg.addColorStop(0, 'rgba(255,255,255,0)');
+      cg.addColorStop(40 / 360, 'rgba(255,255,255,0.16)');
+      cg.addColorStop(90 / 360, 'rgba(255,255,255,0)');
+      cg.addColorStop(200 / 360, 'rgba(255,255,255,0)');
+      cg.addColorStop(240 / 360, 'rgba(255,255,255,0.1)');
+      cg.addColorStop(290 / 360, 'rgba(255,255,255,0)');
+      g.fillStyle = cg;
+      g.fillRect(0, 0, N, N);
+    }
+    g.restore();
+    // 外周
+    g.strokeStyle = 'rgba(236,235,230,0.35)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(r, r, r - 2, 0, Math.PI * 2);
+    g.stroke();
+    // 円周テキスト
+    const text = `Atelier 0sc4r ── ${item.code} ── ${item.title} ── ${item.category} ── simple / lightweight / imaginative ── ${item.date} ──  `;
+    g.fillStyle = PAPER;
+    g.font = `${N * 0.022}px DotGothic16`;
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    const tr = r * 0.89;
+    let a = -Math.PI / 2;
+    for (const ch of text) {
+      const w = g.measureText(ch).width + N * 0.006;
+      const step = w / tr;
+      if (a + step > Math.PI * 1.5) break;
+      g.save();
+      g.translate(r + Math.cos(a + step / 2) * tr, r + Math.sin(a + step / 2) * tr);
+      g.rotate(a + step / 2 + Math.PI / 2);
+      g.fillText(ch, 0, 0);
+      g.restore();
+      a += step;
+    }
+    // 中央（ハブと穴）
+    const ring = (rad: number, fill: string, stroke: string) => {
+      g.beginPath();
+      g.arc(r, r, rad, 0, Math.PI * 2);
+      g.fillStyle = fill;
+      g.fill();
+      g.strokeStyle = stroke;
+      g.lineWidth = 2;
+      g.stroke();
+    };
+    ring(N * 0.15, '#0b0b0c', 'rgba(236,235,230,0.4)');
+    ring(N * 0.075, 'rgba(236,235,230,0.08)', 'rgba(236,235,230,0.55)');
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath();
+    g.arc(r, r, N * 0.025, 0, Math.PI * 2);
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = 'rgba(236,235,230,0.7)';
+    g.beginPath();
+    g.arc(r, r, N * 0.025, 0, Math.PI * 2);
+    g.stroke();
+    return c;
+  }
+
+  function drawGlare(N = 512) {
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, N, N * 0.7);
+    gr.addColorStop(0, 'rgba(255,255,255,0.12)');
+    gr.addColorStop(0.26, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.6, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.66, 'rgba(255,255,255,0.06)');
+    gr.addColorStop(0.72, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, N, N);
+    return c;
+  }
+
+  class CdTower extends HTMLElement {
+    #dispose?: () => void;
+    #io?: IntersectionObserver;
+
+    connectedCallback() {
+      if (!document.createElement('canvas').getContext('webgl2')) {
+        dispatchEvent(new Event('tower:ready'));
+        return;
+      }
+      this.#io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            this.#io?.disconnect();
+            this.#start().catch((err) => {
+              console.warn('[cd-tower]', err);
+              dispatchEvent(new Event('tower:ready'));
+            });
+          }
+        },
+        { rootMargin: '200px' },
+      );
+      this.#io.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.#io?.disconnect();
+      this.#dispose?.();
+    }
+
+    async #start() {
+      const canvas = this.querySelector('canvas')!;
+      const list = this.querySelector('.list')!;
+      const frameEl = this.querySelector<HTMLElement>('.frame')!;
+      const items: Item[] = JSON.parse(this.dataset.items ?? '[]');
+      if (!items.length) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+      const [THREE, logo, bar, photos] = await Promise.all([
+        import('../scripts/three-lite'),
+        loadImage(this.dataset.logo!),
+        loadImage(this.dataset.barcode!),
+        Promise.all(items.map((it) => loadImage(it.img))),
+        document.fonts.load('40px "Bitcount Single"', '0123456789'),
+        document.fonts.load('20px DotGothic16', 'OSC'),
+      ]);
+      if (!this.isConnected) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      renderer.setClearColor(0x000000, 0);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(30, 1, 1, 10000);
+
+      const disposables: { dispose(): void }[] = [];
+      const keep = <T extends { dispose(): void }>(d: T) => (disposables.push(d), d);
+      const tex = (c: HTMLCanvasElement) => {
+        const t = keep(new THREE.CanvasTexture(c));
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 4;
+        return t;
+      };
+      const basic = (o: ConstructorParameters<typeof THREE.MeshBasicMaterial>[0]) =>
+        keep(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o }));
+      const line = (opacity: number) =>
+        keep(new THREE.LineBasicMaterial({ color: PAPER, transparent: true, opacity, depthWrite: false }));
+
+      const gPlane = keep(new THREE.PlaneGeometry(1, 1));
+      const gEdges = keep(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 0.04)));
+      const spinePts: number[] = [];
+      for (const x of [-0.445, -0.4835, -0.4665]) spinePts.push(x, -0.5, 0.021, x, 0.5, 0.021);
+      for (const y of [0.38, 0.35, -0.35, -0.38]) spinePts.push(-0.5, y, 0.021, -0.445, y, 0.021);
+      const gSpine = keep(new THREE.BufferGeometry());
+      gSpine.setAttribute('position', new THREE.Float32BufferAttribute(spinePts, 3));
+      const glareTex = tex(drawGlare());
+
+      const sleeves = items.map((it) => tex(drawSleeve(it, logo, bar)));
+      const discs = items.map((it, i) => tex(drawDisc(it, photos[i])));
+
+      type Case = {
+        index: number;
+        root: THREE.Group;
+        disc: THREE.Mesh;
+        hit: THREE.Mesh;
+        fades: { m: THREE.Material; base: number }[];
+        out: number;
+      };
+      const n = items.length;
+      const copies = Math.max(1, Math.ceil(8 / n));
+      const cases: Case[] = [];
+      for (let k = 0; k < n * copies; k++) {
+        const index = k % n;
+        const root = new THREE.Group();
+        const fades: Case['fades'] = [];
+        const add = <M extends THREE.Mesh | THREE.LineSegments>(o: M, base: number, order: number) => {
+          o.renderOrder = order;
+          root.add(o);
+          fades.push({ m: o.material as THREE.Material, base });
+          return o;
+        };
+        const tray = add(new THREE.Mesh(gPlane, basic({ color: 0x141416, opacity: 0.55 })), 0.55, 1);
+        tray.position.z = -0.02;
+        const disc = add(new THREE.Mesh(gPlane, basic({ map: discs[index], opacity: 1 })), 1, 2);
+        disc.scale.set(0.86, 0.86, 1);
+        disc.position.set(0.03, 0, -0.01);
+        const sleeve = add(new THREE.Mesh(gPlane, basic({ map: sleeves[index], opacity: 1 })), 1, 3);
+        sleeve.scale.set(0.895, 0.94, 1);
+        sleeve.position.set(0.0225, 0, 0.004);
+        const spine = add(new THREE.Mesh(gPlane, basic({ color: 0xecebe6, opacity: 0.05 })), 0.05, 3);
+        spine.scale.set(0.055, 1, 1);
+        spine.position.set(-0.4725, 0, 0.006);
+        add(new THREE.LineSegments(gSpine, line(0.35)), 0.35, 4);
+        add(new THREE.LineSegments(gEdges, line(0.6)), 0.6, 4);
+        const glare = add(new THREE.Mesh(gPlane, basic({ map: glareTex, opacity: 1, blending: THREE.AdditiveBlending })), 1, 5);
+        glare.position.z = 0.022;
+        tray.userData.index = index;
+        scene.add(root);
+        cases.push({ index, root, disc, hit: tray, fades, out: 0 });
+      }
+
+      // 寸法（ワールド単位 = CSS px）
+      let W = 1;
+      let H = 1;
+      let S = 400;
+      let CY = 0;
+      let step = 500;
+      let loop = 1;
+      const resize = () => {
+        W = canvas.clientWidth || 1;
+        H = canvas.clientHeight || 1;
+        renderer.setSize(W, H, false);
+        camera.aspect = W / H;
+        camera.position.z = H / 2 / Math.tan((camera.fov / 2) * DEG);
+        camera.updateProjectionMatrix();
+        S = frameEl.offsetWidth - 2 * (parseFloat(getComputedStyle(frameEl).getPropertyValue('--pad')) || 34);
+        const cyPx = this.querySelector<HTMLElement>('.list')!.offsetTop;
+        CY = H / 2 - cyPx; // ワールド座標でのケース中心（上が +）
+        step = S * 1.24;
+        loop = step * cases.length;
+        for (const c of cases) c.root.scale.setScalar(S);
+        dispatchEvent(new Event('dotfield:refresh'));
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+      resize();
+
+      // 状態：pos はケースの番号（小数で途中）。数秒ごとに次へ「ぬるっ」と送り、表示中はフレームの中心に止める
+      const HOLD = 3.6; // 止まっている秒数
+      const MOVE = 1.1; // 次へ移る秒数
+      let pos = 0;
+      let anim: { from: number; to: number; t: number; dur: number } | null = null;
+      let hold = 0;
+      let hoveredCurrent = false;
+      let focused = -1;
+      let current = -1;
+      let visible = true;
+      let dragging: { id: number; start: number; startPos: number; last: number; lastT: number; vel: number; moved: number; type: string } | null = null;
+      let last = performance.now();
+      const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+      const wrap = (y: number) => ((((y + loop / 2) % loop) + loop) % loop) - loop / 2;
+      const goTo = (to: number, dur = MOVE) => {
+        anim = { from: pos, to, t: 0, dur };
+        hold = 0;
+      };
+
+      const raycaster = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      const pick = (e: PointerEvent) => {
+        const r = canvas.getBoundingClientRect();
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hit = raycaster.intersectObjects(cases.map((c) => c.hit), false)[0];
+        return hit ? (hit.object.userData.index as number) : -1;
+      };
+      let lastText = '';
+      const setText = (t: string) => {
+        if (t !== lastText) dispatchEvent(new CustomEvent('cursor:text', { detail: (lastText = t) }));
+      };
+
+      const onMoveWin = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = canvas.getBoundingClientRect();
+        pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      };
+      // マウスは縦ドラッグ、タッチは横スワイプ（縦はページのスクロール）
+      const axis = (e: PointerEvent) => (e.pointerType === 'mouse' ? e.clientY : -e.clientX);
+      const onDown = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        anim = null;
+        dragging = { id: e.pointerId, start: axis(e), startPos: pos, last: axis(e), lastT: performance.now(), vel: 0, moved: 0, type: e.pointerType };
+        canvas.setPointerCapture(e.pointerId);
+      };
+      const onMove = (e: PointerEvent) => {
+        if (dragging && e.pointerId === dragging.id) {
+          const v = axis(e);
+          const now = performance.now();
+          const dv = v - dragging.last;
+          dragging.vel = lerp(dragging.vel, dv / Math.max(1, now - dragging.lastT), 0.5);
+          dragging.last = v;
+          dragging.lastT = now;
+          dragging.moved = Math.max(dragging.moved, Math.abs(v - dragging.start));
+          pos = dragging.startPos - (v - dragging.start) / (step * 0.8);
+          return;
+        }
+        if (e.pointerType !== 'mouse') return;
+        const i = pick(e);
+        hoveredCurrent = i >= 0 && i === current;
+        setText(hoveredCurrent ? 'VIEW' : '');
+      };
+      const onUp = (e: PointerEvent) => {
+        if (!dragging || e.pointerId !== dragging.id) return;
+        const { moved, vel } = dragging;
+        dragging = null;
+        if (moved < 6) {
+          const i = pick(e);
+          if (i >= 0 && i === current) {
+            location.href = items[i].href;
+            return;
+          }
+        }
+        // 弾いた向きに 1 枚だけ進める
+        const flick = Math.abs(vel) > 0.35 ? -Math.sign(vel) * 0.6 : 0;
+        goTo(Math.round(pos + flick), 0.7);
+      };
+      const onLeave = () => {
+        hoveredCurrent = false;
+        setText('');
+      };
+      addEventListener('pointermove', onMoveWin, { passive: true });
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', () => {
+        dragging = null;
+        goTo(Math.round(pos), 0.6);
+      });
+      canvas.addEventListener('pointerleave', onLeave);
+
+      // キーボード：隠れたリンクにフォーカスが来たら、その作品を中央へ
+      const onFocusIn = (e: Event) => {
+        const a = (e.target as Element).closest<HTMLElement>('a[data-index]');
+        if (!a) return;
+        focused = Number(a.dataset.index);
+        const base = Math.round(pos);
+        let best = NaN;
+        for (let k = base - n; k <= base + n; k++) {
+          if (((k % n) + n) % n !== focused) continue;
+          if (Number.isNaN(best) || Math.abs(k - pos) < Math.abs(best - pos)) best = k;
+        }
+        if (!Number.isNaN(best)) goTo(best, 0.8);
+      };
+      const onFocusOut = () => (focused = -1);
+      list.addEventListener('focusin', onFocusIn);
+      list.addEventListener('focusout', onFocusOut);
+
+      const vis = new IntersectionObserver((e) => (visible = e[0]?.isIntersecting ?? true));
+      vis.observe(this);
+
+      const f = {
+        code: frameEl.querySelector<HTMLElement>('[data-f="code"]')!,
+        title: frameEl.querySelector<HTMLElement>('[data-f="title"]')!,
+        category: frameEl.querySelector<HTMLElement>('[data-f="category"]')!,
+        pos: frameEl.querySelector<HTMLElement>('[data-f="pos"]')!,
+        segs: [...frameEl.querySelectorAll<HTMLElement>('.segs i')],
+      };
+      const setCurrent = (i: number) => {
+        current = i;
+        const it = items[i];
+        f.code.textContent = it.code;
+        f.title.textContent = it.title;
+        f.category.textContent = it.category;
+        f.pos.textContent = String(i + 1);
+        f.segs.forEach((s, k) => s.classList.toggle('on', k === i));
+        this.dispatchEvent(new CustomEvent('tower:current', { bubbles: true, detail: { index: i, ...it } }));
+      };
+
+      const frame = (now: number) => {
+        const dt = Math.min((now - last) / 1000, 0.1);
+        last = now;
+        if (!visible || document.hidden) return;
+        const time = now / 1000;
+        const still = reduced.matches;
+
+        if (anim) {
+          anim.t = Math.min(1, anim.t + dt / anim.dur);
+          pos = lerp(anim.from, anim.to, anim.dur > 0.9 ? ease(anim.t) : easeOut(anim.t));
+          if (anim.t >= 1) anim = null;
+        } else if (!dragging && !still && !hoveredCurrent && focused < 0) {
+          hold += dt;
+          if (hold >= HOLD) goTo(Math.round(pos) + 1);
+        }
+
+        pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4));
+        pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
+
+        const offset = pos * step;
+        cases.forEach((c, k) => {
+          const y = wrap(offset - k * step);
+          const d = Math.abs(y);
+          const t = smooth(Math.max(0, 1 - d / step));
+          c.root.visible = d < H / 2 + step;
+          c.root.position.set(0, CY + y, 0);
+          const sway = still ? 0 : Math.sin(time * 0.7 + k) * 1.4;
+          const ry = lerp(-16, -10 + pointer.x * 16, t) + sway;
+          const rx = lerp(8, 5 + pointer.y * 9, t) + sway * 0.4;
+          c.root.rotation.set(rx * DEG, ry * DEG, 0);
+          c.root.scale.setScalar(S * lerp(0.86, 1, t));
+          const alpha = lerp(0.36, 1, t);
+          for (const fd of c.fades) fd.m.opacity = fd.base * alpha;
+          // 表示中の盤面は少し滑り出て、ゆっくり回る
+          c.out = lerp(c.out, t > 0.85 ? 1 : 0, 1 - Math.exp(-dt * 3));
+          c.disc.position.x = 0.03 + c.out * 0.124;
+          if (!still) c.disc.rotation.z -= dt * 0.25 * c.out;
+        });
+
+        const k0 = ((Math.round(pos) % cases.length) + cases.length) % cases.length;
+        const nearest = cases[k0].index;
+        if (nearest !== current) setCurrent(nearest);
+        renderer.render(scene, camera);
+      };
+
+      setCurrent(0);
+      renderer.setAnimationLoop(frame);
+      this.classList.add('is-3d');
+      dispatchEvent(new Event('tower:ready'));
+
+      this.#dispose = () => {
+        renderer.setAnimationLoop(null);
+        ro.disconnect();
+        vis.disconnect();
+        removeEventListener('pointermove', onMoveWin);
+        list.removeEventListener('focusin', onFocusIn);
+        list.removeEventListener('focusout', onFocusOut);
+        for (const d of disposables) d.dispose();
+        renderer.dispose();
+      };
+    }
+  }
+
+  if (!customElements.get('cd-tower')) customElements.define('cd-tower', CdTower);
+</script>

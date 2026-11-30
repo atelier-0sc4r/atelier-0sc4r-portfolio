@@ -1,0 +1,172 @@
+---
+/** 初回訪問時のローディング（セッションごとに 1 回）。ブートログと大きな進捗数字 */
+const lines = ['init renderer', 'load typefaces', 'press discs', 'spin up turntable'];
+---
+
+<div class="loader" aria-hidden="true">
+  <p class="corner tl">Atelier 0sc4r — Portfolio</p>
+  <p class="corner tr">©{new Date().getFullYear()}</p>
+  <div class="log">
+    {
+      lines.map((l, i) => (
+        <p data-line={i}>
+          <span>&gt; {l}</span>
+          <span class="st">…</span>
+        </p>
+      ))
+    }
+  </div>
+  <p class="count"><span data-count>000</span></p>
+  <span class="bar"><span data-bar></span></span>
+  <p class="corner br">simple / lightweight / imaginative</p>
+</div>
+
+<style>
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: none;
+    background: var(--ink);
+    color: var(--paper);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--ease-out);
+  }
+  :global(html.is-loading) .loader {
+    display: block;
+  }
+  :global(html.is-loading) body {
+    overflow: hidden;
+  }
+  .loader.is-done {
+    clip-path: inset(0 0 100% 0);
+  }
+  .corner {
+    position: absolute;
+    margin: 0;
+    font: 12px / 1 var(--f-small);
+    letter-spacing: 0.16em;
+    color: var(--mute);
+  }
+  .tl {
+    left: clamp(16px, 2.6vw, 36px);
+    top: 30px;
+  }
+  .tr {
+    right: clamp(16px, 2.6vw, 36px);
+    top: 30px;
+  }
+  .br {
+    right: clamp(16px, 2.6vw, 36px);
+    bottom: 40px;
+  }
+  .log {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: min(380px, 80vw);
+    transform: translateX(-30%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font: 13px / 1 var(--f-small);
+    letter-spacing: 0.08em;
+    color: var(--mute);
+  }
+  .log p {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .log p.on {
+    opacity: 1;
+  }
+  .log p.ok .st {
+    color: var(--paper);
+  }
+  .count {
+    position: absolute;
+    left: clamp(16px, 2.8vw, 40px);
+    bottom: 40px;
+    margin: 0;
+    font: 400 clamp(120px, 21vw, 300px) / 0.8 var(--f-head);
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    position: absolute;
+    left: clamp(16px, 2.8vw, 40px);
+    right: 43%;
+    bottom: 38px;
+    height: 1px;
+    background: rgb(236 235 230 / 0.2);
+  }
+  .bar span {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @media (max-width: 640px) {
+    .log {
+      left: 16px;
+      transform: none;
+    }
+    .br {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const html = document.documentElement;
+  const root = document.querySelector<HTMLElement>('.loader');
+  if (root && html.classList.contains('is-loading')) {
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const lines = [...root.querySelectorAll<HTMLElement>('[data-line]')];
+    let target = 0.15;
+    let value = 0;
+    const steps = { fonts: false, load: false, tower: false };
+    const update = () => {
+      const done = Object.values(steps).filter(Boolean).length;
+      target = Math.max(target, 0.15 + (done / 3) * 0.85);
+    };
+    document.fonts.ready.then(() => ((steps.fonts = true), update()));
+    addEventListener('load', () => ((steps.load = true), update()));
+    addEventListener('tower:ready', () => ((steps.tower = true), update()));
+    // WebGL が使えない環境などで待ちすぎない
+    setTimeout(() => ((steps.tower = true), (steps.load = true), update()), 3200);
+
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      value += (target - value) * 0.08;
+      const v = Math.min(1, value + 0.002);
+      count.textContent = String(Math.round(v * 100)).padStart(3, '0');
+      bar.style.transform = `scaleX(${v})`;
+      lines.forEach((l, i) => {
+        const at = (i + 1) / (lines.length + 1);
+        l.classList.toggle('on', v > at - 0.2 || now - t0 > 300 * (i + 1));
+        if (v > at) {
+          l.classList.add('ok');
+          l.querySelector('.st')!.textContent = 'ok';
+        }
+      });
+      if (v >= 0.995 && now - t0 > 900) {
+        count.textContent = '100';
+        root.classList.add('is-done');
+        try {
+          sessionStorage.setItem('osc:loaded', '1');
+        } catch {}
+        setTimeout(() => html.classList.remove('is-loading'), 900);
+        dispatchEvent(new Event('loader:done'));
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

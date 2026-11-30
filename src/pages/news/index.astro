@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getNews, formatDate } from '../../data/site';
+
+const news = await getNews();
+---
+
+<Base title="News" description="Atelier 0sc4r のお知らせ — 新作の発売、イベント出展など。">
+  <div class="page">
+    <SectionHead id="news-title" title="News" level={1}>
+      <span slot="right" class="label">{news.length} ITEMS</span>
+    </SectionHead>
+    <ol class="rows">
+      {
+        news.map((n) => {
+          const inner = (
+            <>
+              <span class="r-date">{n.data.date ? formatDate(n.data.date) : (n.data.dateLabel ?? '—')}</span>
+              <span class="r-tag">
+                <span>{n.data.tag}</span>
+              </span>
+              <span class="r-title" lang="ja">
+                {n.data.title}
+              </span>
+              <span class="r-arrow" aria-hidden="true">
+                {n.data.link && <Arrow />}
+              </span>
+            </>
+          );
+          return <li>{n.data.link ? <a class="row" href={n.data.link}>{inner}</a> : <div class="row">{inner}</div>}</li>;
+        })
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: calc(var(--header-h) + 36px) var(--gutter) 64px;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(236 235 230 / 0.5);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 130px 110px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 20px;
+    padding: 16px clamp(12px, 1.6vw, 24px);
+    border-bottom: 1px solid rgb(236 235 230 / 0.16);
+  }
+  a.row:hover {
+    background: rgb(236 235 230 / 0.05);
+  }
+  .r-date {
+    font: 12px / 1 var(--f-small);
+    color: var(--mute);
+  }
+  .r-tag span {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid rgb(236 235 230 / 0.3);
+    font: 11px / 1.2 var(--f-small);
+    letter-spacing: 0.1em;
+  }
+  .r-title {
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .r-arrow {
+    color: var(--mute);
+  }
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+    }
+    .r-title {
+      grid-column: 1 / -1;
+    }
+    .r-arrow {
+      display: none;
+    }
+  }
+</style>

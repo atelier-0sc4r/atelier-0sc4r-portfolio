@@ -1,16 +1,16 @@
 ---
-title: strix_edge
+title: "Strix Edge"
+subtitle: 剣とキャリア
 date: 2026-11-28
 category: 3d
-summary: 剣とキャリアのセット。Modular Avatar ギミックとカラーバリエーション3種。（サンプル記事：管理画面から編集・差し替えてください）
+summary: 剣とキャリアのセット。Modular Avatar ギミックとカラーバリエーション 3 種。
+cover: ./images/strix-edge.jpg
+coverAlt: Strix Edge の商品画像
 tags:
   - VRChat
-  - Modular Avatar
 links:
   - label: Booth
-    url: https://booth.pm/
+    url: https://booth.pm/ja/items/9241686
 featured: true
 draft: false
 ---
-
-サンプル本文です。管理画面（/admin）から書き換えてください。

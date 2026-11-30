@@ -38,20 +38,24 @@ collections:
         field: draft
         pattern: true
     fields:
-      - { name: title, label: タイトル, widget: string }
+      - { name: title, label: タイトル（英語）, widget: string }
+      - { name: subtitle, label: 副題（日本語）, widget: string, required: false }
       - { name: date, label: 日付, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
+      - { name: yearOnly, label: 年だけ表示する, widget: boolean, default: false, required: false }
       - name: category
         label: カテゴリ
         widget: select
         options:
-          - { label: Web, value: web }
-          - { label: 3D, value: 3d }
-          - { label: アバター, value: avatar }
+          - { label: 3D アセット, value: 3d }
           - { label: ギミック, value: gimmick }
+          - { label: アバター, value: avatar }
+          - { label: Web, value: web }
+          - { label: ロゴ, value: logo }
           - { label: その他, value: other }
       - { name: summary, label: 概要（160字以内）, widget: text, pattern: ['^[\s\S]{1,160}$', '160字以内にしてください'] }
       - { name: cover, label: カバー画像, widget: image, required: false }
       - { name: coverAlt, label: カバー画像の説明（alt）, widget: string, required: false }
+      - { name: role, label: 担当範囲（例：Design / Code）, widget: string, required: false }
       - { name: tags, label: タグ, widget: list, required: false }
       - name: links
         label: リンク
@@ -63,3 +67,23 @@ collections:
       - { name: featured, label: トップで目立たせる, widget: boolean, default: false }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
       - { name: body, label: 本文, widget: markdown }
+
+  - name: news
+    label: お知らせ
+    label_singular: お知らせ
+    folder: src/content/news
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: date, label: 日付（未定なら空）, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false }
+      - { name: dateLabel, label: 日付の代わりの表示（例：COMING SOON）, widget: string, required: false }
+      - name: tag
+        label: 種類
+        widget: select
+        default: INFO
+        options: [RELEASE, EVENT, UPDATE, INFO]
+      - { name: link, label: リンク先（作品ページや外部 URL）, widget: string, required: false }
+      - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
+      - { name: body, label: 本文, widget: markdown, required: false }

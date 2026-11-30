@@ -4,8 +4,8 @@
 
 ## 構成
 - Astro（`output: 'static'`）→ GitHub Actions → ロリポップ（ライトプラン）のサブドメインへ FTPS で配置
-- コンテンツ：`src/content/works/*.md`（Sveltia CMS `/admin` から編集。画像は各記事横の `images/`）
-- 3D 表現：Three.js（`three/webgpu`、WebGL2 自動フォールバック）。`src/components/Scene.astro` が雛形
+- コンテンツ：`src/content/works/*.md`・`src/content/news/*.md`（Sveltia CMS `/admin` から編集。作品画像は各記事横の `images/`）
+- 3D 表現：Three.js の WebGL（`three`）。使う部品だけを `src/scripts/three-lite.ts` から読み込む。TOP の CD の塔は `src/components/CdTower.astro`
 - お問い合わせ：フォームなし。ショップの Discord へリンク
 
 ## デザイン

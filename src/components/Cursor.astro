@@ -1,0 +1,131 @@
+---
+/** カスタムカーソル（円＋中心の四角）。マウス操作のときだけ使う */
+---
+
+<div class="cursor" aria-hidden="true">
+  <span class="ring"><span class="text"></span></span>
+  <span class="dot"></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 200;
+    pointer-events: none;
+    display: none;
+  }
+  :global(html.has-cursor) .cursor {
+    display: block;
+  }
+  .ring,
+  .dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+  .ring {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border-radius: 50%;
+    border: 1px solid rgb(236 235 230 / 0.8);
+    display: grid;
+    place-items: center;
+    transition:
+      width 0.35s var(--ease-out),
+      height 0.35s var(--ease-out),
+      margin 0.35s var(--ease-out),
+      background-color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+  .text {
+    font: 11px / 1 var(--f-small);
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .dot {
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    background: var(--paper);
+    transition: opacity 0.2s;
+  }
+  .cursor.is-link .ring {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border-color: var(--lime);
+  }
+  .cursor.has-text .ring {
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    background: var(--lime);
+    border-color: var(--lime);
+  }
+  .cursor.has-text .text {
+    opacity: 1;
+  }
+  .cursor.has-text .dot {
+    opacity: 0;
+  }
+  .cursor.is-hidden .ring,
+  .cursor.is-hidden .dot {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.cursor');
+  const fine = matchMedia('(pointer: fine)').matches;
+  if (root && fine) {
+    const ring = root.querySelector<HTMLElement>('.ring')!;
+    const dot = root.querySelector<HTMLElement>('.dot')!;
+    const text = root.querySelector<HTMLElement>('.text')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let x = -100;
+    let y = -100;
+    let rx = -100;
+    let ry = -100;
+    let started = false;
+
+    const loop = () => {
+      rx += (x - rx) * (reduced ? 1 : 0.2);
+      ry += (y - ry) * (reduced ? 1 : 0.2);
+      ring.style.transform = `translate(${rx}px, ${ry}px)`;
+      requestAnimationFrame(loop);
+    };
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        x = e.clientX;
+        y = e.clientY;
+        dot.style.transform = `translate(${x}px, ${y}px)`;
+        if (!started) {
+          started = true;
+          rx = x;
+          ry = y;
+          document.documentElement.classList.add('has-cursor');
+          requestAnimationFrame(loop);
+        }
+        const t = e.target as Element | null;
+        root.classList.toggle('is-link', !!t?.closest('a, button, [role="button"], label, summary'));
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => root.classList.add('is-hidden'));
+    document.documentElement.addEventListener('pointerenter', () => root.classList.remove('is-hidden'));
+    // ほかの部品から「VIEW」「DRAG」などの文字を出せる
+    addEventListener('cursor:text', ((e: CustomEvent<string>) => {
+      text.textContent = e.detail || '';
+      root.classList.toggle('has-text', !!e.detail);
+    }) as EventListener);
+  }
+</script>

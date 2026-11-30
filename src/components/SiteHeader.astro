@@ -1,0 +1,364 @@
+---
+import { getImage } from 'astro:assets';
+import logoMark from '../assets/logo-mark.svg?url';
+import { site, socialLinks, getNumberedWorks, getNews } from '../data/site';
+import Arrow from './Arrow.astro';
+
+const works = await getNumberedWorks();
+const news = await getNews();
+const latest = works[0];
+const latestImg =
+  latest?.work.data.cover &&
+  (await getImage({ src: latest.work.data.cover, width: 240, height: 240, format: 'webp' }));
+
+const nav = [
+  { label: 'Home', href: '/', count: '' },
+  { label: 'Works', href: '/works/', count: String(works.length).padStart(2, '0') },
+  { label: 'News', href: '/news/', count: String(news.length).padStart(2, '0') },
+  { label: 'About', href: '/#about', count: '' },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Atelier 0sc4r — Top">
+    <img src={logoMark} alt="" width="74" height="29" />
+  </a>
+  <div class="controls">
+    <a class="pill pill-lime" href={site.boothUrl} rel="noopener" target="_blank">
+      BOOTH <Arrow dir="up-right" /><span class="sr-only">(opens in a new tab)</span>
+    </a>
+    <button class="pill pill-paper menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-label" aria-hidden="true"><span>MENU</span><span>CLOSE</span></span>
+      <span class="sr-only menu-sr">Open menu</span>
+      <span class="dots" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => <i data-i={i}></i>)}
+      </span>
+    </button>
+  </div>
+
+  <div id="site-menu" class="menu" hidden>
+    <nav class="card card-nav" aria-label="Site">
+      <ul>
+        {
+          nav.map((n) => (
+            <li>
+              <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
+                <span class="roll" data-text={n.label}><span>{n.label}</span></span>
+                {path === n.href ? <i class="here" aria-hidden="true" /> : <span class="count">{n.count}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      latest && (
+        <a class="card card-latest" href={`/works/${latest.work.id}/`}>
+          {latestImg && <img src={latestImg.src} alt="" width="96" height="96" />}
+          <span class="latest-text">
+            <span class="latest-label">LATEST ── {latest.code}</span>
+            <span class="latest-title">{latest.work.data.title}</span>
+            <span class="latest-more">View work <Arrow /></span>
+          </span>
+        </a>
+      )
+    }
+    <nav class="card card-social" aria-label="Social">
+      {
+        socialLinks
+          .filter((l) => l.label !== 'Booth')
+          .map((l) => (
+            <a href={l.href} rel="noopener" target="_blank">
+              {l.label} <Arrow dir="up-right" size="0.6em" />
+            </a>
+          ))
+      }
+    </nav>
+    <a class="card card-booth" href={site.boothUrl} rel="noopener" target="_blank">
+      <span><span class="booth-title">Booth</span><span class="booth-url">0sc4r.booth.pm</span></span>
+      <span class="booth-arrow"><Arrow dir="up-right" size="18px" /></span>
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    padding: 0 clamp(16px, 2.6vw, 36px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .site-header > * {
+    pointer-events: auto;
+  }
+  .logo {
+    display: block;
+    line-height: 0;
+    mix-blend-mode: difference;
+  }
+  .logo img {
+    width: clamp(54px, 5.2vw, 74px);
+    height: auto;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+  .menu-btn {
+    border: 0;
+    cursor: pointer;
+    gap: 14px;
+  }
+  .controls .pill {
+    font-size: 16px;
+  }
+  /* lusion 風：文字が縦に回って入れ替わる。幅は固定 */
+  .menu-label {
+    position: relative;
+    display: block;
+    width: 3.4em;
+    height: 1.2em;
+    overflow: hidden;
+    text-align: left;
+  }
+  .menu-label span {
+    display: block;
+    height: 1.2em;
+    line-height: 1.2em;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .menu-btn[aria-expanded='true'] .menu-label span {
+    transform: translateY(-100%);
+  }
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 2px;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .menu-btn[aria-expanded='true'] .dots {
+    transform: rotate(180deg);
+  }
+  .dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+  }
+  /* MENU：四隅の 4 つ／CLOSE：四隅＋中央で × */
+  .dots i:is([data-i='0'], [data-i='2'], [data-i='6'], [data-i='8']) {
+    opacity: 1;
+    transform: none;
+  }
+  .menu-btn[aria-expanded='true'] .dots i[data-i='4'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* lusion 風：角丸カードが積み重なって降りてくる */
+  .menu {
+    position: absolute;
+    right: clamp(16px, 2.6vw, 36px);
+    top: calc(var(--header-h) - 8px);
+    width: min(340px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .menu[hidden] {
+    display: flex;
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+  /* lusion 風：各カードが下から少し傾いた状態で起き上がる（0.08 秒ずつずらす） */
+  .card {
+    border-radius: 22px;
+    background: var(--paper);
+    color: var(--ink);
+    transform-origin: 50% 0;
+    transition:
+      transform 0.5s cubic-bezier(0.4, 0, 0.1, 1),
+      opacity 0.5s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .card:nth-child(2) {
+    transition-delay: 0.08s;
+  }
+  .card:nth-child(3) {
+    transition-delay: 0.16s;
+  }
+  .card:nth-child(4) {
+    transition-delay: 0.24s;
+  }
+  .menu[hidden] .card {
+    opacity: 0;
+    transform: translateY(88px) rotate(3.5deg);
+  }
+  .menu[hidden] .card:nth-child(1) {
+    transition-delay: 0.12s;
+  }
+  .menu[hidden] .card:nth-child(2) {
+    transition-delay: 0.04s;
+  }
+  .menu[hidden] .card:nth-child(3) {
+    transition-delay: 0s;
+  }
+  .card-nav {
+    padding: 12px 24px;
+  }
+  .card-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .card-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    font: 400 24px / 1.1 var(--f-head);
+  }
+  /* 項目にホバーすると文字が縦に回る */
+  .roll {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 1.1em;
+  }
+  .roll > span,
+  .roll::after {
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .roll::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+  .card-nav a:hover .roll > span,
+  .card-nav a:hover .roll::after,
+  .card-nav a:focus-visible .roll > span,
+  .card-nav a:focus-visible .roll::after {
+    transform: translateY(-100%);
+  }
+  .count {
+    font: 12px / 1 var(--f-small);
+    color: #5d5c58;
+  }
+  .here {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .card-latest {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  .card-latest img {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex: none;
+  }
+  .latest-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .latest-label,
+  .latest-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 11px / 1.2 var(--f-small);
+    letter-spacing: 0.1em;
+  }
+  .latest-label {
+    color: #5d5c58;
+  }
+  .latest-title {
+    font: 400 22px / 1.1 var(--f-head);
+  }
+  .card-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 16px 24px;
+  }
+  .card-social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 400 18px / 1.2 var(--f-head);
+  }
+  .card-social a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .card-booth {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    background: var(--lime);
+  }
+  .card-booth > span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .booth-title {
+    font: 400 24px / 1 var(--f-head);
+  }
+  .booth-url {
+    font: 12px / 1 var(--f-small);
+  }
+  .booth-arrow {
+    font-size: 22px;
+  }
+  @media (max-width: 520px) {
+    .controls .pill {
+      height: 40px;
+      padding: 0 16px;
+      font-size: 15px;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.site-header .menu-btn');
+  const menu = document.getElementById('site-menu');
+  const label = btn?.querySelector<HTMLElement>('.menu-sr');
+  if (btn && menu && label) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close menu' : 'Open menu';
+      menu.hidden = !open;
+    };
+    btn.addEventListener('click', () => set(menu.hidden));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !(e.target as Element).closest('.site-header')) set(false);
+    });
+  }
+</script>

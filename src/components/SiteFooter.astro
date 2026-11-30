@@ -1,0 +1,165 @@
+---
+import logoMark from '../assets/logo-mark.svg?url';
+import Arrow from './Arrow.astro';
+import { site, socialLinks, categories } from '../data/site';
+
+const cols = [
+  {
+    title: 'Pages',
+    links: [
+      { label: 'Home', href: '/' },
+      { label: 'Works', href: '/works/' },
+      { label: 'News', href: '/news/' },
+      { label: 'About', href: '/#about' },
+    ],
+  },
+  {
+    title: 'Works',
+    links: categories.filter((c) => c.key !== 'other').map((c) => ({ label: c.label, href: `/works/#${c.key}` })),
+  },
+  { title: 'Shop', links: [{ label: 'Booth', href: site.boothUrl, external: true }] },
+  {
+    title: 'Social',
+    links: socialLinks.filter((l) => l.label !== 'Booth').map((l) => ({ label: l.label, href: l.href, external: true })),
+  },
+].filter((c) => c.links.length);
+---
+
+<footer class="site-foot">
+  <div class="halftone band" aria-hidden="true"></div>
+  <a class="big" href={site.boothUrl} rel="noopener" target="_blank">More on Booth.</a>
+  <div class="cols">
+    <div class="brand">
+      <img src={logoMark} alt="Atelier 0sc4r" width="80" height="31" />
+      <p>{site.tagline}</p>
+    </div>
+    {
+      cols.map((c, i) => (
+        <nav class="col" aria-label={c.title}>
+          <p class="col-title">
+            {c.title}
+            <span>0{i + 1}</span>
+          </p>
+          {c.links.map((l) => (
+            <a href={l.href} {...('external' in l && l.external ? { rel: 'noopener', target: '_blank' } : {})}>
+              {l.label}
+              {'external' in l && l.external && <Arrow dir="up-right" size="0.62em" />}
+            </a>
+          ))}
+        </nav>
+      ))
+    }
+  </div>
+  <div class="bottom">
+    <span>© {new Date().getFullYear()} Atelier 0sc4r</span>
+    <a href={site.sampleWorldUrl} rel="noopener" target="_blank">Sample world (VRChat) <Arrow dir="up-right" size="0.62em" /></a>
+    <a href="#main">Back to top <Arrow dir="up" size="0.62em" /></a>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+  }
+  .band {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 300px;
+    pointer-events: none;
+  }
+  .big {
+    position: relative;
+    display: block;
+    padding: clamp(28px, 4vw, 44px) var(--gutter) clamp(24px, 3.6vw, 40px);
+    text-align: center;
+    font: 400 clamp(40px, 8.6vw, 140px) / 1 var(--f-head);
+    white-space: nowrap;
+    transition: color 0.3s var(--ease-out);
+  }
+  .big:hover {
+    color: var(--lime);
+  }
+  .cols {
+    position: relative;
+    margin: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 24px 22px 0;
+  }
+  .brand img {
+    width: 80px;
+    height: auto;
+  }
+  .brand p {
+    margin: 0;
+    font: 13px / 1.7 var(--f-small);
+    color: rgb(236 235 230 / 0.8);
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px 24px;
+    border-left: 1px solid var(--line);
+  }
+  .col-title {
+    align-self: stretch;
+    margin: 0 0 4px;
+    display: flex;
+    justify-content: space-between;
+    font: 400 18px / 1 var(--f-head);
+  }
+  .col-title span {
+    font: 11px / 1 var(--f-small);
+    color: var(--mute);
+  }
+  .col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 13px / 1.4 var(--f-small);
+    letter-spacing: 0.06em;
+    color: rgb(236 235 230 / 0.8);
+  }
+  .col a:hover {
+    color: var(--lime);
+  }
+  .bottom {
+    position: relative;
+    margin: 0 var(--gutter);
+    padding: 16px 0 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    border-top: 1px solid var(--line);
+    font: 11px / 1.4 var(--f-small);
+    letter-spacing: 0.1em;
+    color: var(--mute);
+  }
+  .bottom a:hover {
+    color: var(--paper);
+  }
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+    .col {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-left: 0;
+    }
+  }
+</style>
