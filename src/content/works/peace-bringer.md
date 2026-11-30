@@ -2,7 +2,7 @@
 title: "Peace Bringer"
 subtitle: プラズマリボルバー
 date: 2025-02-16
-category: 3d
+category: gimmick
 summary: ギミック付き 3D 武器モデル。Modular Avatar 設定済み。
 cover: ./images/peace-bringer.jpg
 coverAlt: Peace Bringer の商品画像
