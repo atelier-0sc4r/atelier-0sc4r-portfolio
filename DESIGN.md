@@ -6,6 +6,7 @@ colors:
   ink-2: "#141416"
   paper: "#ecebe6"
   mute: "#8d8c88"
+  mute-on-paper: "#5d5c58"
   lime: "#c6f432"
   lime-deep: "#0f120a"
   line: "rgb(236 235 230 / 0.14)"
@@ -101,7 +102,8 @@ Mood: monochrome ink and paper with exactly one accent, lime. Thin lines, dots, 
 
 - **Ink** `#0b0b0c` is the ground everywhere. **Paper** `#ecebe6` is the only light surface (title bands, menu cards, secondary button).
 - **Lime** `#c6f432` is the single accent: primary actions (BOOTH), the tagline band, numbers/codes, the LIVE marks, and the ticker. Never use it for large fields except the Booth link area.
-- **Mute** `#8d8c88` for labels and secondary text (≥ 4.5:1 on ink).
+- **Mute** `#8d8c88` for labels and secondary text (≥ 4.5:1 on ink). On paper surfaces (menu cards) use **mute-on-paper** `#5d5c58`.
+- Small text sizes in use: 11–17px for DotGothic16 labels and rows; titles 17–26px; Bitcount headings scale with `clamp()`.
 - Lines are paper at low alpha: `line` (0.14) between sections, `line-2` (0.25) for boxes, `line-strong` (0.6) for list tops and the CD edges.
 
 ## Typography
