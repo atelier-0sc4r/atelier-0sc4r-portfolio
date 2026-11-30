@@ -894,11 +894,13 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       display: none;
     }
     .pair a {
-      height: 76px;
-      padding: 0 18px;
+      min-width: 0;
+      height: 68px;
+      gap: 8px;
+      padding: 0 14px 0 16px;
     }
     .pair-title {
-      font-size: 22px;
+      font-size: 17px;
     }
     .pair-url {
       display: none;
@@ -907,8 +909,12 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       margin-right: auto;
     }
     .pair-arrow {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
+    }
+    .pair-arrow :global(svg) {
+      width: 11px;
+      height: 11px;
     }
     /* アイコンの右に名前、その下に肩書きと紹介文 */
     .about {
