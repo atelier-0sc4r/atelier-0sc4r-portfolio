@@ -103,8 +103,42 @@ const path = Astro.url.pathname;
     mix-blend-mode: difference;
   }
   .logo img {
+    display: block;
     width: clamp(54px, 5.2vw, 74px);
     height: auto;
+  }
+  /* ホバーで一瞬ドットがずれる（グリッチ） */
+  .logo:hover img,
+  .logo:focus-visible img {
+    animation: logo-glitch 0.45s steps(1, end);
+  }
+  @keyframes logo-glitch {
+    0% {
+      clip-path: inset(0 0 55% 0);
+      transform: translateX(-3px);
+    }
+    20% {
+      clip-path: inset(45% 0 0 0);
+      transform: translateX(3px);
+    }
+    40% {
+      clip-path: inset(20% 0 35% 0);
+      transform: translateX(-2px);
+    }
+    60% {
+      clip-path: inset(0 0 0 0);
+      transform: translateX(1px);
+      opacity: 0.6;
+    }
+    80% {
+      clip-path: inset(0 0 0 0);
+      transform: none;
+      opacity: 1;
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
   }
   .controls {
     display: flex;

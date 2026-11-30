@@ -16,7 +16,7 @@ const rows = await Promise.all(
     role: work.data.role,
     date: workDate(work),
     iso: work.data.date.toISOString().slice(0, 10),
-    img: work.data.cover ? (await getImage({ src: work.data.cover, width: 160, height: 160, format: 'webp' })).src : null,
+    img: work.data.cover ? (await getImage({ src: work.data.cover, width: 280, height: 280, format: 'webp' })).src : null,
   })),
 );
 const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
@@ -29,10 +29,10 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
     </SectionHead>
 
     <nav class="filters" aria-label="Categories">
-      <a href="#all" class="chip">ALL <span>{String(rows.length).padStart(2, '0')}</span></a>
+      <a href="#all" class="chip" data-filter="all" aria-current="true">ALL <span>{String(rows.length).padStart(2, '0')}</span></a>
       {
         groups.map((g) => (
-          <a href={`#${g.key}`} class="chip">
+          <a href={`#${g.key}`} class="chip" data-filter={g.key}>
             {g.label} <span>{String(rows.filter((r) => r.category === g.key).length).padStart(2, '0')}</span>
           </a>
         ))
@@ -42,7 +42,7 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
     <div id="all">
       {
         groups.map((g) => (
-          <section id={g.key} class="group" aria-labelledby={`g-${g.key}`}>
+          <section id={g.key} class="group" data-group={g.key} aria-labelledby={`g-${g.key}`}>
             <h2 id={`g-${g.key}`} class="label">
               {g.label}
             </h2>
@@ -53,7 +53,7 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
                   <li>
                     <a class="row" href={`/works/${r.id}/`}>
                       <span class="r-no">{r.code}</span>
-                      {r.img ? <img src={r.img} alt="" width="64" height="64" loading="lazy" /> : <span class="r-img" />}
+                      {r.img ? <img src={r.img} alt="" width="140" height="140" loading="lazy" /> : <span class="r-img" />}
                       <span class="r-title">
                         <span class="name">{r.title}</span>
                         {r.subtitle && (
@@ -102,9 +102,19 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
   .chip span {
     color: var(--mute);
   }
-  .chip:hover {
+  .chip:hover,
+  .chip[aria-current='true'] {
     background: var(--paper);
     color: var(--ink);
+  }
+  .chip[aria-current='true'] span {
+    color: #5d5c58;
+  }
+  .filters {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .group[hidden] {
+    display: none;
   }
   .group + .group {
     margin-top: 36px;
@@ -121,7 +131,7 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
   }
   .row {
     display: grid;
-    grid-template-columns: 72px 64px minmax(0, 1fr) 120px 100px 20px;
+    grid-template-columns: 72px 140px minmax(0, 1fr) 120px 100px 20px;
     align-items: center;
     gap: clamp(12px, 2vw, 28px);
     padding: 12px clamp(12px, 1.6vw, 24px);
@@ -136,10 +146,15 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
   }
   .row img,
   .r-img {
-    width: 64px;
-    height: 64px;
+    width: 140px;
+    height: 140px;
     object-fit: cover;
     border: 1px solid var(--line);
+    filter: grayscale(0.6);
+    transition: filter 0.4s var(--ease-out);
+  }
+  .row:hover img {
+    filter: none;
   }
   .r-no,
   .r-cat,
@@ -170,12 +185,12 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
   }
   @media (max-width: 700px) {
     .row {
-      grid-template-columns: 56px minmax(0, 1fr) 16px;
+      grid-template-columns: 88px minmax(0, 1fr) 16px;
     }
     .row img,
     .r-img {
-      width: 56px;
-      height: 56px;
+      width: 88px;
+      height: 88px;
     }
     .r-no,
     .r-cat,
@@ -184,3 +199,25 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
     }
   }
 </style>
+
+<script>
+  // クリックしたカテゴリだけを表示する（JS なしでは各カテゴリへのアンカーとして動く）
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('.filters [data-filter]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const filters = document.querySelector<HTMLElement>('.filters');
+  const apply = (key: string, scroll: boolean) => {
+    const k = groups.some((g) => g.dataset.group === key) ? key : 'all';
+    groups.forEach((g) => (g.hidden = k !== 'all' && g.dataset.group !== k));
+    chips.forEach((c) => (c.dataset.filter === k ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    if (scroll) filters?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  chips.forEach((c) =>
+    c.addEventListener('click', (e) => {
+      e.preventDefault();
+      const k = c.dataset.filter!;
+      history.replaceState(null, '', k === 'all' ? location.pathname : `#${k}`);
+      apply(k, true);
+    }),
+  );
+  apply(location.hash.slice(1), false);
+</script>

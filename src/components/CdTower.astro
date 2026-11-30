@@ -236,6 +236,12 @@ const first = items[0];
   .segs i.on {
     background: var(--paper);
   }
+  @media (max-width: 900px) {
+    .tower {
+      --s: min(66vw, 42svh, 420px);
+      --cy: 40%;
+    }
+  }
   @media (max-width: 700px) {
     .tower {
       --s: min(77vw, 42svh);
@@ -667,7 +673,8 @@ const first = items[0];
         if (moved < 6) {
           const i = pick(e);
           if (i >= 0 && i === current) {
-            location.href = items[i].href;
+            // リンクをクリックしたことにして、ページ遷移の演出を通す
+            this.querySelector<HTMLAnchorElement>(`a[data-index="${i}"]`)?.click();
             return;
           }
         }
