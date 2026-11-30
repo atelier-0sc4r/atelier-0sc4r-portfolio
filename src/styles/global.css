@@ -76,6 +76,8 @@
 }
 
 html {
+  /* スマホでタップしたときにブラウザが出す青い半透明のハイライトを消す（キーボード操作のフォーカス表示はそのまま） */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   background-color: var(--ink);
   color: var(--paper);
