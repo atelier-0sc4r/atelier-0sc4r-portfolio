@@ -90,7 +90,7 @@ body {
   min-height: 100svh;
   padding-bottom: var(--ticker-h);
   /* rkmusic 風：間隔を広くとった ＋ の格子 */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M80 75.5v9M75.5 80h9' stroke='%23ecebe6' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M80 77.5v5M77.5 80h5' stroke='%23ecebe6' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   background-position: center top;
 }

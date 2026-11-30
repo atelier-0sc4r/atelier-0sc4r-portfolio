@@ -31,15 +31,23 @@
     background-position:
       0 0,
       6px 6px;
+    /* 何もしていないときは完全に隠す（半径 0 でも 1px ほどの点が描かれてしまうため） */
+    visibility: hidden;
     transition:
       --r1 0.42s cubic-bezier(0.65, 0, 0.35, 1),
-      --r2 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.08s;
+      --r2 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.08s,
+      visibility 0s 0.55s;
   }
   :global(html.pt-cover) .pt,
   :global(html.pt-in) .pt {
     --r1: 9px;
     --r2: 9px;
+    visibility: visible;
     pointer-events: auto;
+    transition:
+      --r1 0.42s cubic-bezier(0.65, 0, 0.35, 1),
+      --r2 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.08s,
+      visibility 0s;
   }
   :global(html.pt-in) .pt {
     transition: none;
