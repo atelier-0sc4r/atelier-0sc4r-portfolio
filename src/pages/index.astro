@@ -893,14 +893,18 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     .thumb-meta span:last-child {
       display: none;
     }
+    /* 欄の幅（cqi）に合わせて文字・矢印・余白を伸び縮みさせる。どんなに狭い画面でも枠に詰まらない */
     .pair a {
+      container-type: inline-size;
       min-width: 0;
       height: 68px;
-      gap: 8px;
-      padding: 0 14px 0 16px;
+      gap: 0;
+      padding: 0;
     }
     .pair-title {
-      font-size: 17px;
+      font-size: clamp(12px, 10.5cqi, 18px);
+      padding-left: clamp(10px, 9cqi, 18px);
+      white-space: nowrap;
     }
     .pair-url {
       display: none;
@@ -909,12 +913,14 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       margin-right: auto;
     }
     .pair-arrow {
-      width: 28px;
-      height: 28px;
+      --a: clamp(20px, 17cqi, 30px);
+      width: var(--a);
+      height: var(--a);
+      margin-right: clamp(10px, 8cqi, 16px);
     }
     .pair-arrow :global(svg) {
-      width: 11px;
-      height: 11px;
+      width: 40%;
+      height: 40%;
     }
     /* アイコンの右に名前、その下に肩書きと紹介文 */
     .about {
