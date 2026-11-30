@@ -20,7 +20,6 @@
 </style>
 
 <script>
-  const STEP = 16;
   document.querySelectorAll<HTMLCanvasElement>('canvas.dot-field').forEach((canvas) => {
     const ctx = canvas.getContext('2d');
     const host = canvas.parentElement;
@@ -29,6 +28,9 @@
     let W = 0;
     let H = 0;
     let dpr = 1;
+    // スマホは点を細かく（間隔と大きさを小さく）
+    let STEP = 16;
+    let SZ = 1;
     let visible = true;
     const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, s: 0, ts: 0 };
 
@@ -36,6 +38,8 @@
       dpr = Math.min(devicePixelRatio || 1, 1.5);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
+      STEP = W < 700 ? 10 : 16;
+      SZ = W < 700 ? 0.68 : 1;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       if (reduced) draw(0);
@@ -78,6 +82,7 @@
             r += 1.1 * s;
           }
           ctx!.globalAlpha = Math.min(0.75, a);
+          r *= SZ;
           ctx!.fillRect(x - r, y - r, r * 2, r * 2);
         }
       }

@@ -150,11 +150,6 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
     height: 140px;
     object-fit: cover;
     border: 1px solid var(--line);
-    filter: grayscale(0.6);
-    transition: filter 0.4s var(--ease-out);
-  }
-  .row:hover img {
-    filter: none;
   }
   .r-no,
   .r-cat,
@@ -168,16 +163,15 @@ const groups = categories.filter((c) => rows.some((r) => r.category === c.key));
   }
   .r-title {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
+    flex-direction: column;
+    gap: 8px;
     min-width: 0;
   }
   .name {
     font: 400 clamp(18px, 1.8vw, 24px) / 1.15 var(--f-head);
   }
   .sub {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--mute);
   }
   .r-arrow {

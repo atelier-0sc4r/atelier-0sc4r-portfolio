@@ -25,11 +25,8 @@ const toItem = async ({ work, no, code }: (typeof works)[number]): Promise<CdIte
   };
 };
 const latest = (await Promise.all(works.slice(0, 4).map(toItem))).filter((x): x is CdItem => !!x);
-// Works のサムネイル：3D 系の新しい順 4 件＋ Web・ロゴの新しい順 2 件（足りなければ詰める）
-const isOther = (w: (typeof works)[number]) => ['web', 'logo'].includes(w.work.data.category);
-const picks = [...works.filter((w) => !isOther(w)).slice(0, 4), ...works.filter(isOther).slice(0, 2)];
-const rest = works.filter((w) => !picks.includes(w));
-const thumbs = (await Promise.all([...picks, ...rest].slice(0, 6).map(toItem))).filter((x): x is CdItem => !!x);
+// Works のサムネイル：カテゴリを問わず新しい順に 6 件
+const thumbs = (await Promise.all(works.slice(0, 6).map(toItem))).filter((x): x is CdItem => !!x);
 const first = latest[0];
 
 const counts = categories
@@ -190,12 +187,14 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     </div>
     <div class="pair">
       <a href={site.youtubeUrl} rel="noopener" target="_blank">
-        <span class="pair-title">YouTube <Arrow dir="up-right" size="0.5em" /></span>
-        <span class="pair-url">@0sc4r_N4 <Arrow dir="up-right" size="0.62em" /></span>
+        <span class="pair-title">YouTube</span>
+        <span class="pair-url">@0sc4r_N4</span>
+        <span class="pair-arrow"><Arrow dir="up-right" size="14px" /></span>
       </a>
       <a class="pair-booth" href={site.boothUrl} rel="noopener" target="_blank">
-        <span class="pair-title">Booth <Arrow dir="up-right" size="0.5em" /></span>
-        <span class="pair-url">0sc4r.booth.pm <Arrow dir="up-right" size="0.62em" /></span>
+        <span class="pair-title">Booth</span>
+        <span class="pair-url">0sc4r.booth.pm</span>
+        <span class="pair-arrow"><Arrow dir="up-right" size="14px" /></span>
       </a>
     </div>
   </section>
@@ -274,7 +273,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   h1 span {
     background: var(--paper);
     color: var(--ink);
-    padding: 0.06em 0.2em 0.06em 0.17em;
+    padding: 0.06em 0.2em 0.06em 0.24em;
     border-radius: var(--band-r);
   }
   .tagline {
@@ -285,7 +284,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   .tagline span {
     background: var(--lime);
     color: var(--ink);
-    padding: 3px 9px;
+    padding: 3px 9px 3px 12px;
     border-radius: var(--band-r);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
@@ -516,7 +515,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .r-title {
     font-weight: 500;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
   }
   .r-arrow {
@@ -645,7 +644,6 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .pair a {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 16px;
     height: 96px;
@@ -667,16 +665,26 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     color: var(--ink);
   }
   .pair-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
     font: 400 28px / 1 var(--f-head);
   }
   .pair-url {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    margin-left: auto;
     font: 12px / 1 var(--f-small);
+    opacity: 0.7;
+  }
+  /* 矢印は文字の長さに関係なく、枠の内側の右端にそろえる */
+  .pair-arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .pair a:hover .pair-arrow {
+    transform: translate(2px, -2px);
   }
 
   /* About */
@@ -712,7 +720,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .about-name span {
     margin-left: 10px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--mute);
   }
   .about-role {
@@ -724,7 +732,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     color: var(--mute);
   }
   .about-text {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.9;
     color: rgb(236 235 230 / 0.88);
   }
@@ -748,7 +756,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .about-spec dd {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.6;
   }
   .about-spec dd:not(:lang(ja)) {
@@ -795,7 +803,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       font-size: clamp(34px, 6vw, 46px);
       background: var(--paper);
       border-radius: var(--band-r);
-      padding: 0.06em 0.2em 0.06em 0.17em;
+      padding: 0.06em 0.2em 0.06em 0.24em;
     }
     h1 span {
       padding: 0;
@@ -824,6 +832,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   @media (max-width: 700px) {
     .fv-text {
       padding-bottom: 18px;
+      gap: 5px;
     }
     .lead,
     .fv-hint {
@@ -849,13 +858,33 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     }
     .r-title {
       grid-area: title;
-      font-size: 13px;
+      font-size: 14px;
     }
+    /* 並び：カテゴリ → サムネ → View all works（横幅いっぱい） */
     .works-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
       padding: 18px;
     }
+    .wa-top {
+      display: contents;
+    }
     .thumbs {
+      order: 1;
       gap: 12px;
+    }
+    .wa-cta {
+      order: 2;
+      justify-content: space-between;
+      padding: 6px 6px 6px 20px;
+      border: 1px solid var(--line-2);
+      border-radius: 9999px;
+      font-size: 16px;
+    }
+    .wa-arrow {
+      width: 40px;
+      height: 40px;
     }
     .thumb-title {
       font-size: 14px;
@@ -873,20 +902,49 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     .pair-url {
       display: none;
     }
+    .pair-title {
+      margin-right: auto;
+    }
+    .pair-arrow {
+      width: 34px;
+      height: 34px;
+    }
+    /* アイコンの右に名前、その下に肩書きと紹介文 */
     .about {
-      grid-template-columns: 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
     }
     .about-icon {
       border-right: 0;
-      border-bottom: 1px solid var(--line-2);
-      justify-items: start;
-      padding: 22px;
+      padding: 22px 0 18px 22px;
     }
     .about-icon img {
-      width: 120px;
-      height: 120px;
+      width: 96px;
+      height: 96px;
     }
-    .about-body,
+    .about-body {
+      display: contents;
+    }
+    .about-name {
+      align-self: center;
+      padding: 22px 22px 18px 18px;
+      font-size: 34px;
+    }
+    .about-name span {
+      display: block;
+      margin: 8px 0 0;
+    }
+    .about-role,
+    .about-text {
+      grid-column: 1 / -1;
+      padding: 0 22px;
+    }
+    .about-role span {
+      display: block;
+      margin: 6px 0 0;
+    }
+    .about-text {
+      padding: 14px 22px 22px;
+    }
     .about-spec {
       padding: 22px;
     }

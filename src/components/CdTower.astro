@@ -3,7 +3,7 @@
  * CD の塔 — 最新作を CD ケースとして縦に積み、ゆっくり流し続ける。
  * - 商品画像は「盤面の印刷」。上に半透明のスリーブ（ロゴ・番号・タイトル・バーコード）を重ねる
  * - 表示中の 1 枚は白い線のフレームで囲み、盤面が少し滑り出る。ケースはカーソルの方へゆらゆら向く
- * - マウスは縦ドラッグ、タッチは横スワイプで送れる（縦スワイプはページのスクロールのまま）
+ * - マウスは縦ドラッグで送れる。下のプログレスバーはクリック・ドラッグで選べる（スマホはバーのみ。画面のスワイプはスクロールに使う）
  * - three（WebGL）は画面に入ってから読み込む。JS なし・WebGL なしでも HTML のリストで作品へ行ける
  * - ピクセル比の上限 1.5、画面外・タブ非表示で停止、prefers-reduced-motion では流さない
  */
@@ -60,7 +60,7 @@ const first = items[0];
     <span class="foot">
       <span class="f-title" data-f="title">{first?.title}</span>
       <span class="f-cat" data-f="category">{first?.category}</span>
-      <span class="segs">{items.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</span>
+      <span class="segs">{items.map((_, i) => <button type="button" tabindex="-1" data-seg={i} class={i === 0 ? 'on' : ''}><i></i></button>)}</span>
       <span class="f-count"><b data-f="pos">1</b> / {items.length}</span>
     </span>
   </div>
@@ -80,7 +80,7 @@ const first = items[0];
     height: 100%;
     display: block;
     opacity: 0;
-    touch-action: pan-y;
+    touch-action: manipulation;
     transition: opacity 1.2s var(--ease-out);
   }
   .tower.is-3d canvas {
@@ -133,8 +133,9 @@ const first = items[0];
     left: 50%;
     top: var(--cy);
     width: calc(var(--s) + var(--pad) * 2);
-    height: calc(var(--s) + var(--pad) * 2 + 46px);
-    transform: translate(-50%, calc(var(--s) / -2 - var(--pad)));
+    --top: 14px;
+    height: calc(var(--s) + var(--pad) * 2 + var(--top) + 46px);
+    transform: translate(-50%, calc(var(--s) / -2 - var(--pad) - var(--top)));
     border: 1px solid rgb(236 235 230 / 0.18);
     pointer-events: none;
     font: 11px / 1 var(--f-small);
@@ -200,12 +201,14 @@ const first = items[0];
     width: 10px;
     background: rgb(236 235 230 / 0.7);
   }
+  /* タイトルは長ければ省略。バーは常に同じ幅 */
   .foot {
     position: absolute;
     left: var(--pad);
     right: var(--pad);
     bottom: 14px;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--segs-w, 132px) auto;
     align-items: center;
     gap: 16px;
   }
@@ -213,6 +216,8 @@ const first = items[0];
     font: 400 22px / 1 var(--f-head);
     letter-spacing: 0;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .f-cat,
   .f-count {
@@ -223,17 +228,29 @@ const first = items[0];
     font-weight: 400;
   }
   .segs {
-    flex: 1;
     display: flex;
     gap: 4px;
+    margin: -12px 0;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .segs button {
+    flex: 1;
+    padding: 12px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
   .segs i {
-    flex: 1;
+    display: block;
     height: 6px;
     background: rgb(236 235 230 / 0.18);
     transition: background-color 0.4s var(--ease-out);
   }
-  .segs i.on {
+  .segs button:hover i {
+    background: rgb(236 235 230 / 0.45);
+  }
+  .segs .on i {
     background: var(--paper);
   }
   @media (max-width: 900px) {
@@ -249,7 +266,9 @@ const first = items[0];
     }
     .frame {
       --pad: 18px;
-      height: calc(var(--s) + var(--pad) * 2 + 40px);
+      --top: 8px;
+      --segs-w: 96px;
+      height: calc(var(--s) + var(--pad) * 2 + var(--top) + 40px);
     }
     .ticks,
     .tag-r,
@@ -258,13 +277,20 @@ const first = items[0];
     }
     .foot {
       bottom: 10px;
-      gap: 10px;
+      gap: 12px;
+      grid-template-columns: minmax(0, 1fr) var(--segs-w) auto;
     }
     .f-title {
       font-size: 17px;
     }
     .segs i {
       height: 5px;
+    }
+    .segs {
+      margin: -16px 0;
+    }
+    .segs button {
+      padding: 16px 0;
     }
   }
 </style>
@@ -491,6 +517,7 @@ const first = items[0];
       const items: Item[] = JSON.parse(this.dataset.items ?? '[]');
       if (!items.length) return;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const coarse = matchMedia('(hover: none)');
 
       const [THREE, logo, bar, photos] = await Promise.all([
         import('../scripts/three-lite'),
@@ -641,10 +668,15 @@ const first = items[0];
         pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
         pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
       };
-      // マウスは縦ドラッグ、タッチは横スワイプ（縦はページのスクロール）
-      const axis = (e: PointerEvent) => (e.pointerType === 'mouse' ? e.clientY : -e.clientX);
+      // マウスは縦ドラッグで送る。タッチは送らない（スワイプはページのスクロールに任せ、タップだけ拾う）
+      const axis = (e: PointerEvent) => e.clientY;
+      let tap: { id: number; x: number; y: number } | null = null;
       const onDown = (e: PointerEvent) => {
         if (e.button !== 0) return;
+        if (e.pointerType !== 'mouse') {
+          tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          return;
+        }
         anim = null;
         dragging = { id: e.pointerId, start: axis(e), startPos: pos, last: axis(e), lastT: performance.now(), vel: 0, moved: 0, type: e.pointerType };
         canvas.setPointerCapture(e.pointerId);
@@ -667,6 +699,13 @@ const first = items[0];
         setText(hoveredCurrent ? 'VIEW' : '');
       };
       const onUp = (e: PointerEvent) => {
+        if (tap && e.pointerId === tap.id) {
+          const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+          tap = null;
+          const i = moved < 8 ? pick(e) : -1;
+          if (i >= 0 && i === current) this.querySelector<HTMLAnchorElement>(`a[data-index="${i}"]`)?.click();
+          return;
+        }
         if (!dragging || e.pointerId !== dragging.id) return;
         const { moved, vel } = dragging;
         dragging = null;
@@ -691,9 +730,50 @@ const first = items[0];
       canvas.addEventListener('pointermove', onMove);
       canvas.addEventListener('pointerup', onUp);
       canvas.addEventListener('pointercancel', () => {
+        tap = null;
+        if (!dragging) return;
         dragging = null;
         goTo(Math.round(pos), 0.6);
       });
+
+      // プログレスバー：押した位置・なぞった位置の作品へ（PC・スマホ共通）
+      const segsEl = frameEl.querySelector<HTMLElement>('.segs')!;
+      const nearestOf = (idx: number) => {
+        const base = Math.round(pos);
+        let best = NaN;
+        for (let k = base - n; k <= base + n; k++) {
+          if (((k % n) + n) % n !== idx) continue;
+          if (Number.isNaN(best) || Math.abs(k - pos) < Math.abs(best - pos)) best = k;
+        }
+        return best;
+      };
+      let scrub = -1;
+      let scrubTarget = -1;
+      const scrubTo = (e: PointerEvent) => {
+        const r = segsEl.getBoundingClientRect();
+        const idx = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n)));
+        if (idx === scrubTarget) return;
+        scrubTarget = idx;
+        const k = nearestOf(idx);
+        if (!Number.isNaN(k) && k !== Math.round(pos)) goTo(k, 0.8);
+        else hold = 0;
+      };
+      segsEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        scrub = e.pointerId;
+        scrubTarget = -1;
+        segsEl.setPointerCapture(e.pointerId);
+        scrubTo(e);
+      });
+      segsEl.addEventListener('pointermove', (e) => {
+        if (e.pointerId === scrub) scrubTo(e);
+      });
+      const endScrub = (e: PointerEvent) => {
+        if (e.pointerId === scrub) scrub = -1;
+      };
+      segsEl.addEventListener('pointerup', endScrub);
+      segsEl.addEventListener('pointercancel', endScrub);
       canvas.addEventListener('pointerleave', onLeave);
 
       // キーボード：隠れたリンクにフォーカスが来たら、その作品を中央へ
@@ -721,7 +801,7 @@ const first = items[0];
         title: frameEl.querySelector<HTMLElement>('[data-f="title"]')!,
         category: frameEl.querySelector<HTMLElement>('[data-f="category"]')!,
         pos: frameEl.querySelector<HTMLElement>('[data-f="pos"]')!,
-        segs: [...frameEl.querySelectorAll<HTMLElement>('.segs i')],
+        segs: [...frameEl.querySelectorAll<HTMLElement>('.segs button')],
       };
       const setCurrent = (i: number) => {
         current = i;
@@ -745,11 +825,16 @@ const first = items[0];
           anim.t = Math.min(1, anim.t + dt / anim.dur);
           pos = lerp(anim.from, anim.to, anim.dur > 0.9 ? ease(anim.t) : easeOut(anim.t));
           if (anim.t >= 1) anim = null;
-        } else if (!dragging && !still && !hoveredCurrent && focused < 0) {
+        } else if (!dragging && scrub < 0 && !still && !hoveredCurrent && focused < 0) {
           hold += dt;
           if (hold >= HOLD) goTo(Math.round(pos) + 1);
         }
 
+        // タッチ端末はカーソルがないので、ゆっくり漂わせて動きを出す
+        if (coarse.matches && !still) {
+          pointer.tx = Math.sin(time * 0.45) * 0.55;
+          pointer.ty = Math.cos(time * 0.37) * 0.4;
+        }
         pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4));
         pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
 
@@ -760,7 +845,7 @@ const first = items[0];
           const t = smooth(Math.max(0, 1 - d / step));
           c.root.visible = d < H / 2 + step;
           c.root.position.set(0, CY + y, 0);
-          const sway = still ? 0 : Math.sin(time * 0.7 + k) * 1.4;
+          const sway = still ? 0 : Math.sin(time * 0.7 + k) * (coarse.matches ? 2.6 : 1.4);
           const ry = lerp(-16, -10 + pointer.x * 16, t) + sway;
           const rx = lerp(8, 5 + pointer.y * 9, t) + sway * 0.4;
           c.root.rotation.set(rx * DEG, ry * DEG, 0);
