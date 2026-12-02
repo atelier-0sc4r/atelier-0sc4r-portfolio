@@ -219,7 +219,9 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
           profile.spec.map((s) => (
             <>
               <dt>{s.label}</dt>
-              <dd lang={hasJa(s.value) ? 'ja' : undefined}>{s.value}</dd>
+              <dd lang={hasJa(s.value) ? 'ja' : undefined}>
+                {s.value.trim().split(/\n|<br\s*\/?>/i).map((line, i) => (i > 0 ? [<br />, line] : line))}
+              </dd>
             </>
           ))
         }

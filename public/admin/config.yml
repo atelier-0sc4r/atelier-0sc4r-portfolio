@@ -107,7 +107,7 @@ collections:
                 widget: list
                 fields:
                   - { name: label, label: 見出し（英字）, widget: string }
-                  - { name: value, label: 内容, widget: string }
+                  - { name: value, label: 内容（改行はそのまま反映）, widget: text }
 
   - name: news
     label: お知らせ
