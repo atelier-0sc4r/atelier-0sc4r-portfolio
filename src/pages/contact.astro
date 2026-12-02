@@ -44,7 +44,8 @@ const ways = [
               {w.title}
             </h2>
             <p class="channel" lang="ja">
-              {w.channel}
+              <span class="ch-name">{w.channel}</span>
+              <span class="ch-to">チャンネルへ</span>
             </p>
             <p class="text" lang="ja">
               {w.text}
@@ -117,14 +118,22 @@ const ways = [
     margin: 0;
     font: 500 clamp(20px, 2vw, 26px) / 1.4 var(--f-ja);
   }
+  /* 行き先の表示（リンクではないので角丸なしのラベル） */
   .channel {
-    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
+  }
+  .ch-name {
     padding: 4px 10px;
     background: var(--paper);
     color: var(--ink);
-    border-radius: 6px;
     font: 500 15px / 1.4 var(--f-ja);
+  }
+  .ch-to {
+    font-size: 13px;
+    color: var(--mute);
   }
   .text {
     margin: 0;
@@ -155,18 +164,43 @@ const ways = [
   }
   /* Discord へ：横幅いっぱいの大きなリンク */
   .join {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 20px;
     margin-top: 24px;
     padding: 0 clamp(16px, 2vw, 28px);
     height: clamp(76px, 9vw, 112px);
+    overflow: hidden;
     background: var(--lime);
     color: var(--ink);
+    border-radius: 9999px;
     text-decoration: none;
+    isolation: isolate;
+  }
+  /* ホバー：左から白い面が満ちて、矢印の丸が黒く反転し、文字が少し右へ */
+  .join::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-out);
+  }
+  .join:hover::before,
+  .join:focus-visible::before {
+    transform: scaleX(1);
   }
   .join-title {
     font: 400 clamp(24px, 3.4vw, 44px) / 1 var(--f-head);
+    padding-left: clamp(6px, 1vw, 14px);
+    transition: transform 0.55s var(--ease-out);
+  }
+  .join:hover .join-title,
+  .join:focus-visible .join-title {
+    transform: translateX(10px);
   }
   .join-note {
     margin-left: auto;
@@ -180,10 +214,23 @@ const ways = [
     height: clamp(36px, 4vw, 48px);
     border: 1px solid currentColor;
     border-radius: 50%;
-    transition: transform 0.3s var(--ease-out);
+    transition:
+      transform 0.4s var(--ease-out),
+      background-color 0.4s var(--ease-out),
+      color 0.4s var(--ease-out);
   }
-  .join:hover .join-arrow {
-    transform: translate(2px, -2px);
+  .join:hover .join-arrow,
+  .join:focus-visible .join-arrow {
+    background: var(--ink);
+    color: var(--lime);
+    transform: translateX(-4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .join::before,
+    .join-title,
+    .join-arrow {
+      transition: none;
+    }
   }
   .note {
     margin: 14px 0 0;
