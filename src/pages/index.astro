@@ -6,7 +6,7 @@ import SectionHead from '../components/SectionHead.astro';
 import DotField from '../components/DotField.astro';
 import Arrow from '../components/Arrow.astro';
 import aboutIcon from '../assets/about-icon.jpg';
-import { site, socialLinks, categories, categoryLabel, getNumberedWorks, getNews, formatDate, workDate, newsHref } from '../data/site';
+import { site, socialLinks, categories, categoryLabel, getNumberedWorks, getNews, formatDate, workDate, newsHref, profile, hasJa } from '../data/site';
 
 const works = await getNumberedWorks();
 const toItem = async ({ work, no, code }: (typeof works)[number]): Promise<CdItem | null> => {
@@ -205,20 +205,24 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     <div class="about">
       <span class="plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <div class="about-icon">
-        <Image src={aboutIcon} alt="0sc4r のアイコン" width={360} height={360} />
+        <Image src={aboutIcon} alt={`${profile.name} のアイコン`} width={360} height={360} />
       </div>
       <div class="about-body">
-        <p class="about-name">0sc4r <span lang="ja">おすかー</span></p>
-        <p class="about-role">Designer <span>(3D, web, logo, and more...!)</span></p>
+        <p class="about-name">{profile.name} {profile.nameJa && <span lang="ja">{profile.nameJa}</span>}</p>
+        <p class="about-role">{profile.role} {profile.roleNote && <span>{profile.roleNote}</span>}</p>
         <p class="about-text" lang="ja">
-          「シンプルで軽量、そしてロマンあるプロダクト」を目指しています。<br />映画と猫と美味しいごはんが好き。
+          {profile.text.trim().split('\n').map((line, i) => (i > 0 ? [<br />, line] : line))}
         </p>
       </div>
       <dl class="about-spec">
-        <dt>BUSINESS</dt>
-        <dd lang="ja">3D アセットの制作・Web デザインとコーディング</dd>
-        <dt>LANG</dt>
-        <dd>Japanese</dd>
+        {
+          profile.spec.map((s) => (
+            <>
+              <dt>{s.label}</dt>
+              <dd lang={hasJa(s.value) ? 'ja' : undefined}>{s.value}</dd>
+            </>
+          ))
+        }
       </dl>
     </div>
   </section>

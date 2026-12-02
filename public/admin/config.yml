@@ -73,6 +73,37 @@ collections:
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
       - { name: body, label: 本文（任意）, widget: markdown, required: false }
 
+  # ティッカー（画面下の流れる帯）と About のプロフィール。1 ファイルにまとめて編集する
+  - name: settings
+    label: サイト設定
+    files:
+      - name: site
+        label: ティッカーとプロフィール
+        file: src/data/settings.json
+        format: json
+        fields:
+          - name: ticker
+            label: ティッカー（画面下に流れる文言）
+            label_singular: 文言
+            widget: list
+            field: { name: text, label: 文言, widget: string }
+          - name: profile
+            label: プロフィール（About）
+            widget: object
+            fields:
+              - { name: name, label: 名前（英字）, widget: string }
+              - { name: nameJa, label: 名前（日本語）, widget: string, required: false }
+              - { name: role, label: 肩書き, widget: string }
+              - { name: roleNote, label: 肩書きの補足（例：(3D, web, ...)）, widget: string, required: false }
+              - { name: text, label: 紹介文（改行はそのまま反映）, widget: text }
+              - name: spec
+                label: 項目（BUSINESS など）
+                label_singular: 項目
+                widget: list
+                fields:
+                  - { name: label, label: 見出し（英字）, widget: string }
+                  - { name: value, label: 内容, widget: string }
+
   - name: news
     label: お知らせ
     label_singular: お知らせ

@@ -22,12 +22,12 @@ export const socialLinks = [
 ].filter((l) => l.href);
 
 // 最下部の LED ティッカー（管理画面化するまではここで更新）
-export const ticker: string[] = [
-  'NOW ON SALE ▶ Strix Edge',
-  'PixelSign "Cipher"',
-  'Nebulowl',
-  'Exhibiting at Virtual Market — details soon',
-];
+// ティッカーとプロフィールは管理画面（サイト設定）から編集する：src/data/settings.json
+import settings from './settings.json';
+export const ticker: string[] = settings.ticker.filter((t) => t.trim());
+export const profile = settings.profile;
+/** 日本語（かな・漢字）を含むか。lang 属性の切り替えに使う */
+export const hasJa = (s: string) => /[\u3040-\u30ff\u3400-\u9fff]/.test(s);
 
 export type Work = CollectionEntry<'works'>;
 type Category = Work['data']['category'];

@@ -1,0 +1,19 @@
+{
+  "ticker": [
+    "NOW ON SALE ▶ Strix Edge",
+    "PixelSign \"Cipher\"",
+    "Nebulowl",
+    "Exhibiting at Virtual Market — details soon"
+  ],
+  "profile": {
+    "name": "0sc4r",
+    "nameJa": "おすかー",
+    "role": "Designer",
+    "roleNote": "(3D, web, logo, and more...!)",
+    "text": "「シンプルで軽量、そしてロマンあるプロダクト」を目指しています。\n映画と猫と美味しいごはんが好き。",
+    "spec": [
+      { "label": "BUSINESS", "value": "3D アセットの制作・Web デザインとコーディング" },
+      { "label": "LANG", "value": "Japanese" }
+    ]
+  }
+}
