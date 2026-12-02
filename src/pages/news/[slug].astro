@@ -1,0 +1,102 @@
+---
+// お知らせの詳細ページ。本文があるお知らせだけ作る（本文がなければ一覧から「リンク先」へ直接飛ぶ）
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { formatDate, getNews, newsHasBody } from '../../data/site';
+
+export async function getStaticPaths() {
+  const news = await getNews();
+  return news.filter(newsHasBody).map((n) => ({ params: { slug: n.id }, props: { n } }));
+}
+
+const { n } = Astro.props;
+const { Content } = await render(n);
+const d = n.data;
+const external = !!d.link && /^https?:\/\//.test(d.link);
+const description = n.body?.trim().replace(/\s+/g, ' ').slice(0, 120);
+---
+
+<Base title={d.title} description={description}>
+  <article class="page">
+    <p class="back"><a href="/news/"><Arrow dir="left" /> News</a></p>
+    <header>
+      <p class="label">
+        {d.date ? <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time> : <span>{d.dateLabel || '—'}</span>}
+        <span class="tag">{d.tag}</span>
+      </p>
+      <h1 lang="ja">{d.title}</h1>
+    </header>
+    <div class="content" lang="ja">
+      <Content />
+    </div>
+    {
+      d.link && (
+        <p class="links">
+          <a class="pill pill-lime" href={d.link} {...(external ? { rel: 'noopener', target: '_blank' } : {})}>
+            MORE <Arrow dir={external ? 'up-right' : 'right'} />
+          </a>
+        </p>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .page {
+    max-width: calc(720px + var(--gutter) * 2);
+    padding: calc(var(--header-h) + 36px) var(--gutter) 80px;
+  }
+  .back {
+    margin: 0 0 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line-2);
+    font: 12px / 1 var(--f-small);
+  }
+  .back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+    font: 12px / 1 var(--f-small);
+    color: var(--mute);
+  }
+  .tag {
+    padding: 4px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 9999px;
+    color: var(--lime);
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin: 0;
+    font: 500 clamp(20px, 2.4vw, 28px) / 1.5 var(--f-ja);
+  }
+  /* タイトルと本文の間を線で分ける */
+  .content {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-2);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .content :global(p) {
+    margin: 0 0 1em;
+  }
+  .content :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .content :global(a) {
+    color: var(--lime);
+  }
+  .links {
+    margin: 32px 0 0;
+  }
+</style>

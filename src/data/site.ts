@@ -70,6 +70,11 @@ export async function getNews() {
   });
 }
 
+/** お知らせの飛び先：本文があれば詳細ページ、なければ「リンク先」、どちらもなければ null */
+export const newsHasBody = (n: { body?: string }) => !!n.body?.trim();
+export const newsHref = (n: { id: string; body?: string; data: { link?: string } }) =>
+  newsHasBody(n) ? `/news/${n.id}/` : n.data.link || null;
+
 export const formatDate = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 

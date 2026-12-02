@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Arrow from '../../components/Arrow.astro';
-import { getNews, formatDate } from '../../data/site';
+import { getNews, formatDate, newsHref } from '../../data/site';
 
 const news = await getNews();
 ---
@@ -17,7 +17,7 @@ const news = await getNews();
         news.map((n) => {
           const inner = (
             <>
-              <span class="r-date">{n.data.date ? formatDate(n.data.date) : (n.data.dateLabel ?? '—')}</span>
+              <span class="r-date">{n.data.date ? formatDate(n.data.date) : (n.data.dateLabel || '—')}</span>
               <span class="r-tag">
                 <span>{n.data.tag}</span>
               </span>
@@ -25,11 +25,11 @@ const news = await getNews();
                 {n.data.title}
               </span>
               <span class="r-arrow" aria-hidden="true">
-                {n.data.link && <Arrow />}
+                {newsHref(n) && <Arrow />}
               </span>
             </>
           );
-          return <li>{n.data.link ? <a class="row" href={n.data.link}>{inner}</a> : <div class="row">{inner}</div>}</li>;
+          return <li>{newsHref(n) ? <a class="row" href={newsHref(n)!}>{inner}</a> : <div class="row">{inner}</div>}</li>;
         })
       }
     </ol>
