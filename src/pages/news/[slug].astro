@@ -43,16 +43,16 @@ const description = n.body?.trim().replace(/\s+/g, ' ').slice(0, 120);
 </Base>
 
 <style>
-  /* 「← News」の行は横幅いっぱい（作品ページと同じ）。記事本体は読みやすい幅で中央に */
+  /* 「← News」の行も含めて、記事の幅（720px）で中央に */
   .page {
     padding: calc(var(--header-h) + 28px) var(--gutter) 80px;
   }
-  .page > :not(.back) {
+  .page > * {
     max-width: 720px;
     margin-inline: auto;
   }
   .back {
-    margin: 0 0 24px;
+    margin: 0 auto 40px;
     padding-bottom: 20px;
     border-bottom: 1px solid var(--line-2);
     font: 12px / 1 var(--f-small);
