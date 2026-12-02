@@ -29,7 +29,12 @@ collections:
     # 画像は記事と同じ場所の images/ に置き、Astro の画像最適化を通す
     media_folder: images
     public_folder: ./images
-    sortable_fields: [date, title]
+    # 一覧は新しい順で開く
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
     view_filters:
       - label: 公開中
         field: draft
@@ -46,11 +51,11 @@ collections:
         label: カテゴリ
         widget: select
         options:
-          - { label: 3D アセット, value: 3d }
-          - { label: ギミック, value: gimmick }
-          - { label: アバター, value: avatar }
+          - { label: 3D Assets, value: 3d }
+          - { label: 3D Gimmick, value: gimmick }
+          - { label: 3D Avatar, value: avatar }
           - { label: Web, value: web }
-          - { label: ロゴ, value: logo }
+          - { label: Logo, value: logo }
           - { label: その他, value: other }
       - { name: summary, label: 概要（160字以内）, widget: text, pattern: ['^[\s\S]{1,160}$', '160字以内にしてください'] }
       - { name: cover, label: カバー画像, widget: image, required: false }
@@ -66,7 +71,7 @@ collections:
           - { name: url, label: URL, widget: string }
       - { name: featured, label: トップで目立たせる, widget: boolean, default: false, hint: オンにすると、トップの Works の先頭に並びます（オンが複数なら新しい順） }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
-      - { name: body, label: 本文, widget: markdown }
+      - { name: body, label: 本文（任意）, widget: markdown, required: false }
 
   - name: news
     label: お知らせ
@@ -74,7 +79,11 @@ collections:
     folder: src/content/news
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    sortable_fields: [date, title]
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
     fields:
       - { name: title, label: タイトル, widget: string }
       - { name: date, label: 日付（未定なら空）, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false }

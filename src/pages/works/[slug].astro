@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 const { work, code } = Astro.props;
 const { Content } = await render(work);
 const d = work.data;
+const hasBody = !!work.body?.trim();
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -39,7 +40,13 @@ const d = work.data;
           }
         </dl>
         <p class="summary" lang="ja">{d.summary}</p>
-        <div class="content" lang="ja"><Content /></div>
+        {
+          hasBody && (
+            <div class="content" lang="ja">
+              <Content />
+            </div>
+          )
+        }
         {
           d.links.length > 0 && (
             <div class="links">
@@ -123,6 +130,20 @@ const d = work.data;
     font-size: 14px;
     line-height: 1.9;
     max-width: 40em;
+  }
+  /* 本文があるときだけ、概要との間に線を引いて分ける */
+  .content {
+    padding-top: 20px;
+    border-top: 1px solid rgb(236 235 230 / 0.16);
+  }
+  .content :global(:first-child) {
+    margin-top: 0;
+  }
+  .content :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .content :global(p) {
+    margin: 0 0 1em;
   }
   .links {
     display: flex;
