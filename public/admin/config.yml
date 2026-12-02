@@ -91,6 +91,11 @@ collections:
             label: プロフィール（About）
             widget: object
             fields:
+              - name: icon
+                label: アイコン画像（正方形。表示は 180px なので 360px 前後の WebP/AVIF がおすすめ）
+                widget: image
+                media_folder: /public/images/profile
+                public_folder: /images/profile
               - { name: name, label: 名前（英字）, widget: string }
               - { name: nameJa, label: 名前（日本語）, widget: string, required: false }
               - { name: role, label: 肩書き, widget: string }
