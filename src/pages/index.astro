@@ -6,7 +6,7 @@ import SectionHead from '../components/SectionHead.astro';
 import DotField from '../components/DotField.astro';
 import Arrow from '../components/Arrow.astro';
 import aboutIcon from '../assets/about-icon.jpg';
-import { site, socialLinks, categories, categoryLabel, getNumberedWorks, getNews, formatDate, workDate } from '../data/site';
+import { site, socialLinks, categories, categoryLabel, getNumberedWorks, getNews, formatDate, workDate, newsHref } from '../data/site';
 
 const works = await getNumberedWorks();
 const toItem = async ({ work, no, code }: (typeof works)[number]): Promise<CdItem | null> => {
@@ -121,7 +121,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
           const row = (
             <>
               <span class="r-no">{String(i + 1).padStart(2, '0')}</span>
-              <span class="r-date">{n.data.date ? formatDate(n.data.date) : (n.data.dateLabel ?? '—')}</span>
+              <span class="r-date">{n.data.date ? formatDate(n.data.date) : (n.data.dateLabel || '—')}</span>
               <span class="r-tag">
                 <span>{n.data.tag}</span>
               </span>
@@ -133,7 +133,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
               </span>
             </>
           );
-          return <li>{n.data.link ? <a class="row" href={n.data.link}>{row}</a> : <div class="row">{row}</div>}</li>;
+          return <li>{newsHref(n) ? <a class="row" href={newsHref(n)!}>{row}</a> : <div class="row">{row}</div>}</li>;
         })
       }
     </ol>
