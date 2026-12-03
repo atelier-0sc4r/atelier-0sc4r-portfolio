@@ -81,12 +81,18 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
 
     <nav class="fv-links" aria-label="Links">
       {
-        socialLinks.map((l) => (
-          <a href={l.href} rel="noopener" target="_blank">
-            {l.label} <Arrow dir="up-right" size="0.62em" />
-          </a>
-        ))
+        socialLinks
+          .filter((l) => l.label !== 'Booth')
+          .map((l) => (
+            <a href={l.href} rel="noopener" target="_blank">
+              {l.label} <Arrow dir="up-right" size="0.62em" />
+            </a>
+          ))
       }
+      {/* 今のカラーエディション。押すと次の色へ */}
+      <button class="fv-edition" type="button" data-edition-cycle>
+        <i aria-hidden="true"></i><span data-edition-name>Fuchsia</span>
+      </button>
     </nav>
     <p class="fv-hint" aria-hidden="true"><Arrow dir="up" size="0.8em" /> DRAG <Arrow dir="down" size="0.8em" /></p>
   </section>
@@ -241,14 +247,6 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     overflow: hidden;
     background: var(--ink);
   }
-  .fv::before {
-    content: '';
-    position: absolute;
-    inset: 10px 10px 0;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    pointer-events: none;
-  }
   .fv :global(.fv-tower) {
     position: absolute;
     inset: 0;
@@ -358,6 +356,29 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .fv-links a:hover {
     color: var(--accent);
+  }
+  .fv-edition {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .fv-edition i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .fv-edition:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
   .fv-hint {
     display: flex;
@@ -996,8 +1017,37 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
 </style>
 
 <script>
-  // 表示中の作品に合わせて右側の情報を差し替える
+  // 表示中の作品に合わせて右側の情報を差し替える。文字はランダムな記号を経て左から順に確定する（shuffle 風）
   const info = document.querySelector('.fv-info');
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>-_';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new WeakMap<HTMLElement, number>();
+  const shuffle = (el: HTMLElement, text: string) => {
+    cancelAnimationFrame(running.get(el) ?? 0);
+    if (still.matches || el.textContent === text) {
+      el.textContent = text;
+      return;
+    }
+    const from = el.textContent ?? '';
+    const len = Math.max(from.length, text.length);
+    const dur = Math.min(700, 260 + len * 24);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        const settle = (i + 1) / len; // 左から順に確定
+        const ch = text[i] ?? '';
+        if (p >= settle) out += ch;
+        else if (ch === ' ' || (!ch && p > settle - 0.25)) out += ch;
+        else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      el.textContent = out;
+      if (p < 1) running.set(el, requestAnimationFrame(step));
+      else el.textContent = text;
+    };
+    running.set(el, requestAnimationFrame(step));
+  };
   document.querySelector('cd-tower')?.addEventListener('tower:current', (e) => {
     if (!info) return;
     const d = (e as CustomEvent<Record<string, string>>).detail;
@@ -1005,7 +1055,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       const k = el.dataset.i!;
       if (k === 'href') (el as HTMLAnchorElement).href = d.href;
       else if (k === 'booth') (el as HTMLAnchorElement).href = d.booth || 'https://0sc4r.booth.pm/';
-      else if (d[k] != null) el.textContent = d[k];
+      else if (d[k] != null) shuffle(el, d[k]);
     });
   });
 </script>
