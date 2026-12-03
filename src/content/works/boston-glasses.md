@@ -9,7 +9,7 @@ coverAlt: Boston Glasses の商品画像
 tags:
   - VRChat
 links:
-  - label: Booth
+  - label: BOOTH
     url: https://booth.pm/ja/items/6485435
 featured: false
 draft: false

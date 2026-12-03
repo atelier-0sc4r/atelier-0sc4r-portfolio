@@ -15,7 +15,7 @@ export const site = {
 
 /** 外部リンク（設定済みのものだけ） */
 export const socialLinks = [
-  { label: 'Booth', href: site.boothUrl },
+  { label: 'BOOTH', href: site.boothUrl },
   { label: 'X', href: site.xUrl },
   { label: 'YouTube', href: site.youtubeUrl },
   { label: 'Discord', href: site.discordUrl },
@@ -41,7 +41,7 @@ export const categories: { key: Category; label: string }[] = [
 ];
 export const categoryLabel = Object.fromEntries(categories.map((c) => [c.key, c.label])) as Record<Category, string>;
 
-/** 番号の系列：3D 系は OSC（Booth のディスコグラフィ）、Web は WEB、ロゴは LGO */
+/** 番号の系列：3D 系は OSC（BOOTH のディスコグラフィ）、Web は WEB、ロゴは LGO */
 const series = (c: Category) => (c === 'web' ? 'WEB' : c === 'logo' ? 'LGO' : 'OSC');
 
 /** 公開中の作品を新しい順に。番号は系列ごとに発売順で振る（例：OSC-10 / WEB-02） */

@@ -82,7 +82,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     <nav class="fv-links" aria-label="Links">
       {
         socialLinks
-          .filter((l) => l.label !== 'Booth')
+          .filter((l) => l.label !== 'BOOTH')
           .map((l) => (
             <a href={l.href} rel="noopener" target="_blank">
               {l.label} <Arrow dir="up-right" size="0.62em" />
@@ -199,7 +199,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
         <span class="pair-arrow"><Arrow dir="up-right" size="14px" /></span>
       </a>
       <a class="pair-booth" href={site.boothUrl} rel="noopener" target="_blank">
-        <span class="pair-title">Booth</span>
+        <span class="pair-title">BOOTH</span>
         <span class="pair-url">0sc4r.booth.pm</span>
         <span class="pair-arrow"><Arrow dir="up-right" size="14px" /></span>
       </a>
@@ -502,23 +502,11 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     right: -5px;
     bottom: -5px;
   }
-  /* スマホ：Works の枠と YouTube／Booth が一続きに見えるので、下の ＋ は Booth 側の下端に置く */
-  .plus-bottom i {
-    display: none;
-  }
+  /* Works の枠と YouTube／BOOTH の枠：横線すべての両端に ＋（上端・境目・下端） */
   .plus-bottom i:nth-child(1),
   .plus-bottom i:nth-child(2) {
     top: auto;
     bottom: -5px;
-  }
-  @media (max-width: 700px) {
-    .works-area .plus i:nth-child(3),
-    .works-area .plus i:nth-child(4) {
-      display: none;
-    }
-    .plus-bottom i {
-      display: block;
-    }
   }
 
   /* News（曲リスト風） */
