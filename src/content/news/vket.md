@@ -17,6 +17,4 @@ draft: false
 
 ぜひ一度お立ち寄りください！
 
-【vketの詳細はこちら】
-
-https://vket.com/
+[vketの詳細はこちら](https://vket.com/)
