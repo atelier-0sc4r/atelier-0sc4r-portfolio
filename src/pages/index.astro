@@ -71,7 +71,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
             <a class="pill pill-ghost pill-sm" href={first.href} data-i="href">
               VIEW <Arrow />
             </a>
-            <a class="pill pill-lime pill-sm" href={first.booth ?? site.boothUrl} data-i="booth" rel="noopener" target="_blank">
+            <a class="pill pill-accent pill-sm" href={first.booth ?? site.boothUrl} data-i="booth" rel="noopener" target="_blank">
               BOOTH <Arrow dir="up-right" />
             </a>
           </div>
@@ -186,6 +186,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
       </ul>
     </div>
     <div class="pair">
+      <span class="plus plus-bottom" aria-hidden="true"><i></i><i></i></span>
       <a href={site.youtubeUrl} rel="noopener" target="_blank">
         <span class="pair-title">YouTube</span>
         <span class="pair-url">@0sc4r_N4</span>
@@ -289,7 +290,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     letter-spacing: 0.04em;
   }
   .tagline span {
-    background: var(--lime);
+    background: var(--accent);
     color: var(--ink);
     padding: 3px 9px 3px 12px;
     border-radius: var(--band-r);
@@ -318,7 +319,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   .info-no {
     font: 12px / 1 var(--f-small);
     letter-spacing: 0.14em;
-    color: var(--lime);
+    color: var(--accent);
   }
   .info-title {
     font: 400 34px / 1.05 var(--f-head);
@@ -356,7 +357,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     letter-spacing: 0.1em;
   }
   .fv-links a:hover {
-    color: var(--lime);
+    color: var(--accent);
   }
   .fv-hint {
     display: flex;
@@ -434,7 +435,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     letter-spacing: 0.1em;
   }
   .head-link:hover {
-    color: var(--lime);
+    color: var(--accent);
   }
   .plus {
     display: contents;
@@ -479,6 +480,24 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     right: -5px;
     bottom: -5px;
   }
+  /* スマホ：Works の枠と YouTube／Booth が一続きに見えるので、下の ＋ は Booth 側の下端に置く */
+  .plus-bottom i {
+    display: none;
+  }
+  .plus-bottom i:nth-child(1),
+  .plus-bottom i:nth-child(2) {
+    top: auto;
+    bottom: -5px;
+  }
+  @media (max-width: 700px) {
+    .works-area .plus i:nth-child(3),
+    .works-area .plus i:nth-child(4) {
+      display: none;
+    }
+    .plus-bottom i {
+      display: block;
+    }
+  }
 
   /* News（曲リスト風） */
   .rows {
@@ -500,7 +519,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     background: rgb(236 235 230 / 0.05);
   }
   a.row:hover .r-arrow {
-    color: var(--lime);
+    color: var(--accent);
   }
   .r-no,
   .r-date {
@@ -508,7 +527,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     font-variant-numeric: tabular-nums;
   }
   .r-no {
-    color: var(--lime);
+    color: var(--accent);
   }
   .r-date {
     color: var(--mute);
@@ -547,7 +566,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     opacity: 1;
   }
   .thumb:hover .thumb-title {
-    color: var(--lime);
+    color: var(--accent);
   }
   .chip:is(a):hover {
     background: var(--paper);
@@ -593,7 +612,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--lime);
+    background: var(--accent);
     color: var(--ink);
     transition: transform 0.3s var(--ease-out);
   }
@@ -636,7 +655,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     color: var(--mute);
   }
   .t-cat {
-    color: var(--lime);
+    color: var(--accent);
   }
   .thumb-title {
     font: 400 17px / 1.2 var(--f-head);
@@ -645,6 +664,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     text-overflow: ellipsis;
   }
   .pair {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: -1px;
@@ -668,7 +688,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
     color: var(--ink);
   }
   .pair-booth {
-    background: var(--lime);
+    background: var(--accent);
     color: var(--ink);
   }
   .pair-title {

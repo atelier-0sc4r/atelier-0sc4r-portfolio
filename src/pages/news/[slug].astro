@@ -33,7 +33,7 @@ const description = n.body?.trim().replace(/\s+/g, ' ').slice(0, 120);
     {
       d.link && (
         <p class="links">
-          <a class="pill pill-lime" href={d.link} {...(external ? { rel: 'noopener', target: '_blank' } : {})}>
+          <a class="pill pill-accent" href={d.link} {...(external ? { rel: 'noopener', target: '_blank' } : {})}>
             MORE <Arrow dir={external ? 'up-right' : 'right'} />
           </a>
         </p>
@@ -76,7 +76,7 @@ const description = n.body?.trim().replace(/\s+/g, ' ').slice(0, 120);
     padding: 4px 8px;
     border: 1px solid var(--line-2);
     border-radius: 9999px;
-    color: var(--lime);
+    color: var(--accent);
     letter-spacing: 0.08em;
   }
   h1 {
@@ -98,7 +98,7 @@ const description = n.body?.trim().replace(/\s+/g, ' ').slice(0, 120);
     margin-bottom: 0;
   }
   .content :global(a) {
-    color: var(--lime);
+    color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.28em;
