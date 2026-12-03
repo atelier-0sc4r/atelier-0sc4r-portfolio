@@ -101,7 +101,7 @@ Mood: monochrome ink and paper with exactly one accent, fuchsia. Thin lines, dot
 ## Colors
 
 - **Ink** `#0b0b0c` is the ground everywhere. **Paper** `#ecebe6` is the only light surface (title bands, menu cards, secondary button).
-- **Fuchsia** `#f655e3` is the single accent (chosen 2026-12 to echo the magenta of the avatar icon; replaced lime `#c6f432`; contrast 6.9:1 on ink): primary actions (BOOTH), the tagline band, numbers/codes, the LIVE marks, and the ticker. Never use it for large fields except the Booth link area.
+- **One accent at a time, in three editions.** The accent is a single colour per visit, picked at random on the first page view and kept for the session; visitors can switch it from the menu (EDITION) or the edition name at the bottom right of the first view. Editions live in `src/data/editions.ts`: **Fuchsia** `#f655e3` (main; echoes the magenta of the avatar icon; 6.9:1 on ink), **Lime** `#c6f432` (15.4:1) and **Orange** `#ff7a1f` (7.5:1). The idea is a colourway, like the shop's colour variations of a product. The accent marks primary actions (BOOTH), the tagline band, numbers/codes, the LIVE marks, and the ticker. Never use it for large fields except the Booth link area, and keep it on ink: none of the editions holds up as text on paper.
 - **Mute** `#8d8c88` for labels and secondary text (≥ 4.5:1 on ink). On paper surfaces (menu cards) use **mute-on-paper** `#5d5c58`.
 - Small text sizes in use: 11–17px for DotGothic16 labels and rows; titles 17–26px; Bitcount headings scale with `clamp()`.
 - Lines are paper at low alpha: `line` (0.14) between sections, `line-2` (0.25) for boxes, `line-strong` (0.6) for list tops and the CD edges.

@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import logoMark from '../assets/logo-mark.svg?url';
 import { site, socialLinks, getNumberedWorks, getNews } from '../data/site';
+import { editions } from '../data/editions';
 import Arrow from './Arrow.astro';
 
 const works = await getNumberedWorks();
@@ -80,6 +81,20 @@ const path = Astro.url.pathname;
       <span><span class="booth-title">Booth</span><span class="booth-url">0sc4r.booth.pm</span></span>
       <span class="booth-arrow"><Arrow dir="up-right" size="18px" /></span>
     </a>
+    {/* カラーエディションの切り替え（控えめに） */}
+    <div class="card card-edition" role="group" aria-label="Color edition">
+      <span class="ed-label">EDITION</span>
+      <span class="ed-opts">
+        {
+          editions.map((e) => (
+            <button type="button" data-edition-set={e.key} aria-pressed="false" style={`--c:${e.color}`}>
+              <i aria-hidden="true" />
+              {e.label}
+            </button>
+          ))
+        }
+      </span>
+    </div>
   </div>
 </header>
 
@@ -235,6 +250,9 @@ const path = Astro.url.pathname;
   .card:nth-child(4) {
     transition-delay: 0.24s;
   }
+  .card:nth-child(5) {
+    transition-delay: 0.32s;
+  }
   .menu[hidden] .card {
     opacity: 0;
     transform: translateY(88px) rotate(3.5deg);
@@ -328,6 +346,56 @@ const path = Astro.url.pathname;
   }
   .latest-title {
     font: 400 22px / 1.1 var(--f-head);
+  }
+  /* エディション：メインではないので、暗く小さく */
+  .card-edition {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px 10px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--line-2);
+    border-radius: 9999px;
+    font: 11px / 1 var(--f-small);
+    letter-spacing: 0.08em;
+  }
+  .ed-label {
+    color: var(--mute);
+  }
+  .ed-opts {
+    display: flex;
+    gap: 4px;
+  }
+  .card-edition button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: none;
+    color: var(--mute);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .card-edition button i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .card-edition button:hover {
+    color: var(--paper);
+  }
+  .card-edition button[aria-pressed='true'] {
+    color: var(--paper);
+    border-color: var(--line-2);
   }
   .card-social {
     display: flex;

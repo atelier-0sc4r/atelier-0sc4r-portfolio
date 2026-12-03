@@ -7,6 +7,7 @@ import Ticker from '../components/Ticker.astro';
 import Loader from '../components/Loader.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { site } from '../data/site';
+import { editions, STORAGE_KEY } from '../data/editions';
 
 interface Props {
   title?: string;
@@ -18,6 +19,11 @@ interface Props {
 const { title, description = `${site.lead} おすかー（Atelier 0sc4r）のポートフォリオ。`, loader = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// エディションごとのアクセント色（:root の既定はメインの fuchsia）
+const editionCss = editions
+  .map((e) => `:root[data-accent="${e.key}"]{--accent:${e.color};--accent-deep:${e.deep}}`)
+  .join('');
+const editionKeys = JSON.stringify(editions.map((e) => e.key));
 ---
 
 <!doctype html>
@@ -51,6 +57,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&display=swap"
     />
+    <style is:inline set:html={editionCss}></style>
+    {/* 描画前にエディションを決める（チラつき防止）。初回はランダム、セッション中は固定 */}
+    <script is:inline define:vars={{ editionKeys, STORAGE_KEY }}>
+      (function () {
+        var ks = JSON.parse(editionKeys);
+        var k = null;
+        try {
+          k = sessionStorage.getItem(STORAGE_KEY);
+        } catch (e) {}
+        if (ks.indexOf(k) < 0) {
+          k = ks[Math.floor(Math.random() * ks.length)];
+          try {
+            sessionStorage.setItem(STORAGE_KEY, k);
+          } catch (e) {}
+        }
+        document.documentElement.dataset.accent = k;
+      })();
+    </script>
     <script is:inline>
       try {
         if (sessionStorage.getItem('osc:pt') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -77,6 +101,41 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <SiteFooter />
     <Ticker />
     <Cursor />
+    <script>
+      import { editions, STORAGE_KEY } from '../data/editions';
+      // エディションの表示と切り替え。[data-edition-name] に名前を出し、
+      // [data-edition-set="key"] で選択、[data-edition-cycle] で次の色へ
+      const root = document.documentElement;
+      const current = () => editions.find((e) => e.key === root.dataset.accent) ?? editions[0];
+      const render = () => {
+        const cur = current();
+        document.querySelectorAll<HTMLElement>('[data-edition-name]').forEach((el) => (el.textContent = cur.label));
+        document.querySelectorAll<HTMLElement>('[data-edition-set]').forEach((el) =>
+          el.setAttribute('aria-pressed', String(el.dataset.editionSet === cur.key)),
+        );
+        document.querySelectorAll<HTMLElement>('[data-edition-cycle]').forEach((el) =>
+          el.setAttribute('aria-label', `Color edition: ${cur.label}. Switch to the next color`),
+        );
+      };
+      const set = (key: string) => {
+        root.dataset.accent = key;
+        try {
+          sessionStorage.setItem(STORAGE_KEY, key);
+        } catch {}
+        render();
+        document.dispatchEvent(new CustomEvent('edition:change', { detail: key }));
+      };
+      document.addEventListener('click', (e) => {
+        const t = (e.target as Element).closest<HTMLElement>('[data-edition-set],[data-edition-cycle]');
+        if (!t) return;
+        if (t.dataset.editionSet) set(t.dataset.editionSet);
+        else {
+          const i = editions.findIndex((x) => x.key === current().key);
+          set(editions[(i + 1) % editions.length].key);
+        }
+      });
+      render();
+    </script>
     {loader && <Loader />}
     <PageTransition />
   </body>
