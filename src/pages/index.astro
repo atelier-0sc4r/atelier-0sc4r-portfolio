@@ -321,6 +321,7 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   }
   .info-title {
     font: 400 34px / 1.05 var(--f-head);
+    transition: height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .fv-info dl {
     margin: 0;
@@ -1022,29 +1023,50 @@ const words = ['Avatar', 'Asset', 'Gimmick', 'Web', 'Logo'];
   const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>-_';
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap<HTMLElement, number>();
+  const release = (el: HTMLElement) => {
+    el.style.height = '';
+    el.style.overflow = '';
+  };
   const shuffle = (el: HTMLElement, text: string) => {
     cancelAnimationFrame(running.get(el) ?? 0);
+    release(el);
     if (still.matches || el.textContent === text) {
       el.textContent = text;
       return;
     }
     const from = el.textContent ?? '';
+    // ① 切り替え後の高さを先に測り、その高さへ一度だけなめらかに変える（途中の記号で行数が揺れても動かない）
+    const h0 = el.offsetHeight;
+    el.textContent = text;
+    const h1 = el.offsetHeight;
+    el.textContent = from;
+    if (h0 !== h1) {
+      el.style.overflow = 'hidden';
+      el.style.height = `${h0}px`;
+      void el.offsetHeight;
+      el.style.height = `${h1}px`;
+    }
     const len = Math.max(from.length, text.length);
     const dur = Math.min(700, 260 + len * 24);
     const t0 = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / dur);
+      // ② 文字数は最初の 25% で新しい長さへ寄せる（余った文字を早めに消す）
+      const k = Math.min(1, p / 0.25);
+      const n = Math.round(from.length + (text.length - from.length) * k);
       let out = '';
-      for (let i = 0; i < len; i++) {
-        const settle = (i + 1) / len; // 左から順に確定
-        const ch = text[i] ?? '';
-        if (p >= settle) out += ch;
-        else if (ch === ' ' || (!ch && p > settle - 0.25)) out += ch;
+      for (let i = 0; i < n; i++) {
+        const settle = (i + 1) / text.length; // 左から順に確定
+        const ch = text[i];
+        if (ch !== undefined && (p >= settle || ch === ' ')) out += ch;
         else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
       }
       el.textContent = out;
       if (p < 1) running.set(el, requestAnimationFrame(step));
-      else el.textContent = text;
+      else {
+        el.textContent = text;
+        release(el);
+      }
     };
     running.set(el, requestAnimationFrame(step));
   };
