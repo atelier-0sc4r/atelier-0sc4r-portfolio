@@ -374,7 +374,7 @@ const first = items[0];
     g.textAlign = 'right';
     g.fillText('s / l / i', W - f(0.04), by);
     const tw = g.measureText('s / l / i').width;
-    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f655e3';
+    g.fillStyle = PAPER; // エディションに左右されないよう白（paper）で印刷
     g.fillRect(W - f(0.04) - tw - f(0.026), by - f(0.007), f(0.014), f(0.014));
     return c;
   }
