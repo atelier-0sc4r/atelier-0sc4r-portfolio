@@ -145,6 +145,17 @@ const hasBody = !!work.body?.trim();
   .content :global(p) {
     margin: 0 0 1em;
   }
+  .content :global(a) {
+    color: var(--lime);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    transition: text-decoration-thickness 0.2s, text-underline-offset 0.2s;
+  }
+  .content :global(a:hover) {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
   .links {
     display: flex;
     flex-wrap: wrap;
