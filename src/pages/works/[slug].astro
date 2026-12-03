@@ -51,7 +51,7 @@ const hasBody = !!work.body?.trim();
           d.links.length > 0 && (
             <div class="links">
               {d.links.map((l, i) => (
-                <a class:list={['pill', i === 0 ? 'pill-lime' : 'pill-ghost']} href={l.url} rel="noopener" target="_blank">
+                <a class:list={['pill', i === 0 ? 'pill-accent' : 'pill-ghost']} href={l.url} rel="noopener" target="_blank">
                   {l.label.toUpperCase()} <Arrow dir="up-right" />
                 </a>
               ))}
@@ -73,7 +73,7 @@ const hasBody = !!work.body?.trim();
     letter-spacing: 0.1em;
   }
   .back a:hover {
-    color: var(--lime);
+    color: var(--accent);
   }
   .grid {
     display: grid;
@@ -95,7 +95,7 @@ const hasBody = !!work.body?.trim();
   }
   .body .label {
     margin: 0;
-    color: var(--lime);
+    color: var(--accent);
   }
   h1 {
     margin: 0;
@@ -146,7 +146,7 @@ const hasBody = !!work.body?.trim();
     margin: 0 0 1em;
   }
   .content :global(a) {
-    color: var(--lime);
+    color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.28em;

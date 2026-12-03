@@ -7,8 +7,8 @@ colors:
   paper: "#ecebe6"
   mute: "#8d8c88"
   mute-on-paper: "#5d5c58"
-  lime: "#c6f432"
-  lime-deep: "#0f120a"
+  accent: "#f655e3"
+  accent-deep: "#150813"
   line: "rgb(236 235 230 / 0.14)"
   line-2: "rgb(236 235 230 / 0.25)"
   line-strong: "rgb(236 235 230 / 0.6)"
@@ -50,7 +50,7 @@ spacing:
   ticker: "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.lime}"
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.ink}"
     typography: "{typography.title}"
     rounded: "{rounded.pill}"
@@ -77,7 +77,7 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.band}"
   band-tagline:
-    backgroundColor: "{colors.lime}"
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.ink}"
     rounded: "{rounded.band}"
   chip:
@@ -85,8 +85,8 @@ components:
     rounded: "{rounded.pill}"
     padding: "5px 12px"
   ticker:
-    backgroundColor: "{colors.lime-deep}"
-    textColor: "{colors.lime}"
+    backgroundColor: "{colors.accent-deep}"
+    textColor: "{colors.accent}"
     height: "{spacing.ticker}"
 ---
 
@@ -96,12 +96,12 @@ components:
 
 A night discography. Every work is a CD: a see-through jewel case with a printed sleeve (logo, big number, title, barcode) over a disc whose label is the product image, half hidden on purpose. The site is the frame, the works are the content (PRODUCT.md: 作品が主役、サイトは額縁).
 
-Mood: monochrome ink and paper with exactly one accent, lime. Thin lines, dots, small plus marks, dot-matrix type. Nothing glossy, no gradients as decoration, no cyber clichés. Motion is quiet and periodic, never cinematic.
+Mood: monochrome ink and paper with exactly one accent, fuchsia. Thin lines, dots, small plus marks, dot-matrix type. Nothing glossy, no gradients as decoration, no cyber clichés. Motion is quiet and periodic, never cinematic.
 
 ## Colors
 
 - **Ink** `#0b0b0c` is the ground everywhere. **Paper** `#ecebe6` is the only light surface (title bands, menu cards, secondary button).
-- **Lime** `#c6f432` is the single accent: primary actions (BOOTH), the tagline band, numbers/codes, the LIVE marks, and the ticker. Never use it for large fields except the Booth link area.
+- **Fuchsia** `#f655e3` is the single accent (chosen 2026-12 to echo the magenta of the avatar icon; replaced lime `#c6f432`; contrast 6.9:1 on ink): primary actions (BOOTH), the tagline band, numbers/codes, the LIVE marks, and the ticker. Never use it for large fields except the Booth link area.
 - **Mute** `#8d8c88` for labels and secondary text (≥ 4.5:1 on ink). On paper surfaces (menu cards) use **mute-on-paper** `#5d5c58`.
 - Small text sizes in use: 11–17px for DotGothic16 labels and rows; titles 17–26px; Bitcount headings scale with `clamp()`.
 - Lines are paper at low alpha: `line` (0.14) between sections, `line-2` (0.25) for boxes, `line-strong` (0.6) for list tops and the CD edges.
@@ -127,7 +127,7 @@ Flat. Depth comes only from the 3D CDs (perspective tilt toward the cursor, disc
 
 ## Shapes
 
-- **Bands** (white title, lime tagline): 6px radius on all four corners, every band the same rule; multi-line bands hug each line (`box-decoration-break: clone`).
+- **Bands** (white title, fuchsia tagline): 6px radius on all four corners, every band the same rule; multi-line bands hug each line (`box-decoration-break: clone`).
 - **Buttons and chips**: fully round (`9999px`).
 - **Menu cards**: 22px radius, stacked.
 - **Boxes and frames**: square corners with small `+` marks at the corners; the CD frame uses L-shaped corner brackets.
@@ -141,12 +141,12 @@ Flat. Depth comes only from the 3D CDs (perspective tilt toward the cursor, disc
 - **Loader**: once per session; boot log (`> init renderer … ok`) and a huge progress number.
 - **Page transition**: black dots grow in a dithered grid to cover the screen, then shrink on the next page.
 - **Cursor**: ring + square dot, grows on links. Mouse only.
-- **Ticker**: fixed, lime on deep green, content repeated so the loop never shows a gap.
+- **Ticker**: fixed, fuchsia on deep plum, content repeated so the loop never shows a gap.
 - **Footer**: "More on Booth." in huge Bitcount, then a sitemap in columns, then a bottom row (©, sample world, back to top).
 
 ## Do's and Don'ts
 
-- Do keep one accent (lime) and let the CDs carry the colour.
+- Do keep one accent (fuchsia) and let the CDs carry the colour.
 - Do use the plus-grid and hairlines to structure; keep vertical spacing tight.
 - Do keep Bitcount at weight 400 and lowercase names as written.
 - Don't add a giant logo watermark, cosmetic corporate softness, wireframe-looking layouts, or cheap cyber textures.
