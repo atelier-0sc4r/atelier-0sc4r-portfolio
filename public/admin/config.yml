@@ -71,7 +71,7 @@ collections:
           - { name: url, label: URL, widget: string }
       - { name: featured, label: トップで目立たせる, widget: boolean, default: false, hint: オンにすると、トップの Works の先頭に並びます（オンが複数なら新しい順） }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
-      - { name: body, label: 本文（任意）, widget: markdown, required: false }
+      - { name: body, label: 本文（任意）, widget: markdown, required: false, modes: [raw, rich_text], hint: 'Enter 1 回で行間なしの改行、空行（Enter 2 回）で行間ありの段落。リンクは [文字](URL)' }
 
   # ティッカー（画面下の流れる帯）と About のプロフィール。1 ファイルにまとめて編集する
   - name: settings
@@ -131,4 +131,4 @@ collections:
         options: [RELEASE, EVENT, UPDATE, INFO]
       - { name: link, label: リンク先（作品ページや外部 URL）, widget: string, required: false }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
-      - { name: body, label: 本文, widget: markdown, required: false }
+      - { name: body, label: 本文, widget: markdown, required: false, modes: [raw, rich_text], hint: 'Enter 1 回で行間なしの改行、空行（Enter 2 回）で行間ありの段落。リンクは [文字](URL)' }
