@@ -18,17 +18,17 @@ const cols = [
     title: 'Works',
     links: categories.filter((c) => c.key !== 'other').map((c) => ({ label: c.label, href: `/works/#${c.key}` })),
   },
-  { title: 'Shop', links: [{ label: 'Booth', href: site.boothUrl, external: true }] },
+  { title: 'Shop', links: [{ label: 'BOOTH', href: site.boothUrl, external: true }] },
   {
     title: 'Social',
-    links: socialLinks.filter((l) => l.label !== 'Booth').map((l) => ({ label: l.label, href: l.href, external: true })),
+    links: socialLinks.filter((l) => l.label !== 'BOOTH').map((l) => ({ label: l.label, href: l.href, external: true })),
   },
 ].filter((c) => c.links.length);
 ---
 
 <footer class="site-foot">
   <div class="halftone band" aria-hidden="true"></div>
-  <a class="big" href={site.boothUrl} rel="noopener" target="_blank">More on Booth.</a>
+  <a class="big" href={site.boothUrl} rel="noopener" target="_blank">More on BOOTH.</a>
   <div class="cols">
     <div class="brand">
       <img src={logoMark} alt="Atelier 0sc4r" width="80" height="31" />

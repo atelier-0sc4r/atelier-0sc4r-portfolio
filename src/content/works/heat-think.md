@@ -11,7 +11,7 @@ role: ''
 tags:
   - VRChat
 links:
-  - label: Booth
+  - label: BOOTH
     url: https://booth.pm/ja/items/6747014
 featured: false
 draft: false

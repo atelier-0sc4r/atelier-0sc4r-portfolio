@@ -69,7 +69,7 @@ const path = Astro.url.pathname;
     <nav class="card card-social" aria-label="Social">
       {
         socialLinks
-          .filter((l) => l.label !== 'Booth')
+          .filter((l) => l.label !== 'BOOTH')
           .map((l) => (
             <a href={l.href} rel="noopener" target="_blank">
               {l.label} <Arrow dir="up-right" size="0.6em" />
@@ -78,7 +78,7 @@ const path = Astro.url.pathname;
       }
     </nav>
     <a class="card card-booth" href={site.boothUrl} rel="noopener" target="_blank">
-      <span><span class="booth-title">Booth</span><span class="booth-url">0sc4r.booth.pm</span></span>
+      <span><span class="booth-title">BOOTH</span><span class="booth-url">0sc4r.booth.pm</span></span>
       <span class="booth-arrow"><Arrow dir="up-right" size="18px" /></span>
     </a>
     {/* カラーエディションの切り替え（控えめに） */}

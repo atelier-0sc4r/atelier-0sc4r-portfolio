@@ -9,7 +9,7 @@ coverAlt: Strix Edge の商品画像
 tags:
   - VRChat
 links:
-  - label: Booth
+  - label: BOOTH
     url: https://booth.pm/ja/items/9241686
 featured: true
 draft: false

@@ -9,7 +9,7 @@ coverAlt: BQuuuuX の商品画像
 tags:
   - VRChat
 links:
-  - label: Booth
+  - label: BOOTH
     url: https://booth.pm/ja/items/7206401
 featured: false
 draft: false
