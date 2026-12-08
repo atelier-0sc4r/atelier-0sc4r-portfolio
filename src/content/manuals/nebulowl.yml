@@ -121,10 +121,12 @@ ja:
             素体あり
             フルボディトラッキング対応
       notes:
-        - body: |-
+        - title: ''
+          body: |-
             Modular Avatar不使用で基礎設計を構築しております。しかし、同梱の追加メニューなどはModular Avatar必須となっております。
             Modular AvatarはVRChatのアバター構築の必須インフラと言えるツールである為、導入を強く推奨します。
-        - body: |-
+        - title: ''
+          body: |-
             Skinned Mesh Renderersおよびマテリアルスロット数を節約するため、衣装をある程度同じメッシュにまとめております。
             衣装に部分削除用のシュリンクシェイプキーを入れてございますので、こちらをご活用ください。
             また、Avatar Optimizerのremove mesh by blendshape機能であれば、ポリゴン数を減らしながら綺麗にパーツごとに削除することが可能です。
@@ -246,6 +248,8 @@ ja:
     - type: updates
       title: 更新履歴
       items:
+        - date: 2026-12-08
+          text: Previewアニメーションを微調整
         - date: 2026-12-06
           text: |-
             Quest / Mobile用軽量Prefabを追加
@@ -390,10 +394,12 @@ en:
             Base body included
             Full-body tracking support
       notes:
-        - body: |-
+        - title: ''
+          body: |-
             The base avatar is built without Modular Avatar, but the included extra menus require it.
             Modular Avatar is essentially core infrastructure for VRChat avatars, so we strongly recommend installing it.
-        - body: |-
+        - title: ''
+          body: |-
             To save Skinned Mesh Renderers and material slots, much of the outfit is merged into the same meshes.
             Use the shrink shape keys on the outfit to hide individual parts.
             Avatar Optimizer's "Remove Mesh By BlendShape" removes those parts cleanly and lowers the polygon count at the same time.
