@@ -4,6 +4,7 @@ ja:
   lead: |-
     オリジナル3Dモデル『Nebulowl』-ねびゅろーる- の仕様・導入方法・よくある質問をまとめたページです。
     ご利用の前に、必ず利用規約をご確認ください。
+  version: ''
   updated: 2026-12-06
   draft: false
   blocks:
@@ -16,11 +17,10 @@ ja:
 
         VRChatでの利用を想定した3Dモデルです。
         パフォーマンスランクをMediumに収めた上で、改変用の余裕を持たせています。
-        アニメ調とリアル調のいいとこ取りをしたリッチな質感を目指しました。
+        可愛さ、カッコよさ、美しさ、軽量さ、シンプルさ、使いやすさを力の限り詰め込んだアバターです。
 
         - [サンプル試着ワールド](https://vrchat.com/home/world/wrld_361193a2-0ead-4a5f-bdc1-227c44f66512/info)
         - SNS用タグ：#Nebulowl3D
-
     - type: text
       title: 内容物
       body: |-
@@ -31,7 +31,6 @@ ja:
         - 個別ダウンロード
           - texture_psd
           - Nebulowl もちふぃった～プロファイル UnityPackage
-
     - type: specs
       title: 仕様
       rows:
@@ -106,7 +105,7 @@ ja:
             Emote
         - label: 構築環境
           value: |-
-            VRChatSDK 3.10.4
+            VRChatSDK 3.10.6
             liltoon 2.3.4
             Unity 2022.3.22f1
             Blender 5.0.1
@@ -128,7 +127,6 @@ ja:
         Skinned Mesh Renderersおよびマテリアルスロット数を節約するため、衣装をある程度同じメッシュにまとめております。
         衣装に部分削除用のシュリンクシェイプキーを入れてございますので、こちらをご活用ください。
         また、Avatar Optimizerのremove mesh by blendshape機能であれば、ポリゴン数を減らしながら綺麗にパーツごとに削除することが可能です。
-
     - type: text
       title: VRChatへのアップロード方法
       body: |-
@@ -145,7 +143,6 @@ ja:
         7. BOOTHからダウンロードしたNebulowlのzipファイルを解凍し、`va01_nebulowl_(version).unitypackage` をプロジェクトにインポートします。
         8. atelier_0sc4r → va01_nebulowl → Prefab と開き、Prefab『Nebulowl』をHierarchy（画面左のリストのような見た目のウィンドウ）にドラッグアンドドロップします。
         9. 画面上側のツールバーから『VRChat SDK』→『Show Control Panel』と選択してVRCSDKのコントロールパネルを開き、Build & Publishを押してアバターをアップロードすれば完了です。
-
     - type: text
       title: もちふぃった～
       body: |-
@@ -155,7 +152,6 @@ ja:
         - もちふぃった～は常に最新バージョンにアップデートして使用することを強く推奨いたします。
         - 衣装の変換結果について、個別でのサポートは対応が難しい為受け付けておりません。ご了承ください。
         - もちふぃった～に関するお問い合わせは、もちふぃった～側の公式（NINE GATES）様へよろしくお願いいたします。餅は餅屋です。
-
     - type: text
       title: 表情アニメーションについて
       body: |-
@@ -166,7 +162,6 @@ ja:
         `===== ○○○○ custom =====` とついたグループ下のシェイプキー（cus_ で始まるシェイプキー）は、表情アニメーションとは関係なく変更を設定できるよう構築しております。お顔のカスタマイズにご活用ください。
 
         `===== vrc lip sync =====`、`===== vrc eye =====`、`===== mmd =====` とついたグループ下のシェイプキーは、不具合の原因となりますので表情改変などで触れないようお願いいたします。
-
     - type: text
       title: 色改変について
       body: |-
@@ -179,7 +174,6 @@ ja:
         **color_change_mask**
         髪のインナーカラーなど、色分けをしている部分のマスク画像です。
         liltoonのメインカラーにある色調補正や、メインカラー2ndのマスクに適用すると、部分的に色変更を適用することができます。
-
     - type: faq
       title: よくある質問
       items:
@@ -209,7 +203,6 @@ ja:
           a: irisのshrinkシェイプキーと併用してご利用ください。
         - q: shrink_boots_coverを使いブーツカバーを消した際、残っているブーツの内側にテクスチャが無い
           a: 影をブーツに濃くベイクしており、またブーツも中の厚みがないため、基本的にカバー無しでの運用は考慮されておりません。shrink_boots_coverは、ルーズな長ズボンを着せて裾をブーツに被せるなどのパターンにて活用できるシェイプキーです。
-
     - type: text
       title: 注意事項
       body: |-
@@ -221,7 +214,6 @@ ja:
         - 身長変更や各種外部ギミック・ツールの導入により生じた問題へも対応いたしかねます。
         - 当アバターのセンシティブ表現に関するNGの温度感としては、まめフレンズさんのアバターと同等とお考えいただけるとイメージしやすいものとなっております。
         - 致命的な不具合がある場合、作者までBOOTHのメッセージ機能もしくは公式Discordの質問受付チャンネルにてお問い合わせいただけると幸いです。公式Discordのリンクはダウンロードデータ内のReadmeに記載してあります。
-
     - type: links
       title: 利用規約
       body: |-
@@ -237,7 +229,6 @@ ja:
           url: https://drive.google.com/file/d/1Xs-mXPUxoEXHKnCAUTglAl2BV12rwTsf/view?usp=drive_link
         - label: 服務條款（ZH）
           url: https://drive.google.com/file/d/1EhoLiG-ILI2UXjutGVeKK6Sd0nmF2MyK/view?usp=drive_link
-
     - type: text
       title: クレジット
       body: |-
@@ -251,7 +242,6 @@ ja:
         VRChatで相談に乗ってくれたり褒めてくれたりなどなどしてくださったフレンドの皆様
 
         ※敬称略
-
     - type: updates
       title: 更新履歴
       items:
@@ -276,13 +266,13 @@ ja:
           text: ジャケットのPhysBoneに付けたConstraintの値を微調整
         - date: 2026-09-12
           text: 販売開始
-
 en:
   work: nebulowl
   title: Nebulowl Manual
   lead: |-
     Specifications, setup and FAQ for the original 3D model "Nebulowl".
     Please read the Terms of Use before using the model.
+  version: ''
   updated: 2026-12-06
   draft: false
   blocks:
@@ -295,11 +285,10 @@ en:
 
         This 3D model is designed for use in VRChat.
         It is optimized to a Medium performance rank while leaving ample room for customization.
-        Created with rich textures in mind, it captures the best of both anime and realistic styles.
+        This avatar is packed to the brim with cuteness, coolness, beauty, lightness, simplicity, and ease of use..
 
         - [Sample fitting world](https://vrchat.com/home/world/wrld_361193a2-0ead-4a5f-bdc1-227c44f66512/info)
         - Hashtag for SNS: #Nebulowl3D
-
     - type: text
       title: Contents
       body: |-
@@ -310,7 +299,6 @@ en:
         - Separate downloads
           - texture_psd
           - Nebulowl Mochifitter profile UnityPackage
-
     - type: specs
       title: Specifications
       rows:
@@ -385,7 +373,7 @@ en:
             Emote
         - label: Built with
           value: |-
-            VRChat SDK 3.10.4
+            VRChat SDK 3.10.6
             lilToon 2.3.4
             Unity 2022.3.22f1
             Blender 5.0.1
@@ -407,7 +395,6 @@ en:
         To save Skinned Mesh Renderers and material slots, much of the outfit is merged into the same meshes.
         Use the shrink shape keys on the outfit to hide individual parts.
         Avatar Optimizer's "Remove Mesh By BlendShape" removes those parts cleanly and lowers the polygon count at the same time.
-
     - type: text
       title: Uploading to VRChat
       body: |-
@@ -424,7 +411,6 @@ en:
         7. Unzip the Nebulowl file downloaded from BOOTH and import `va01_nebulowl_(version).unitypackage` into the project.
         8. Open atelier_0sc4r → va01_nebulowl → Prefab, and drag the "Nebulowl" prefab into the Hierarchy (the list-like window on the left).
         9. From the top toolbar, choose "VRChat SDK" → "Show Control Panel", then press Build & Publish to upload the avatar.
-
     - type: text
       title: Mochifitter
       body: |-
@@ -434,7 +420,6 @@ en:
         - We strongly recommend always using the latest version of Mochifitter.
         - We can't offer individual support for outfit conversion results. Thank you for understanding.
         - For questions about Mochifitter itself, please contact its developer, NINE GATES.
-
     - type: text
       title: About expression animations
       body: |-
@@ -445,7 +430,6 @@ en:
         Shape keys under the `===== ○○○○ custom =====` groups (those starting with cus_) are independent of the expression animations. Use them to customize the face.
 
         Please don't touch the shape keys under `===== vrc lip sync =====`, `===== vrc eye =====` and `===== mmd =====`; changing them causes problems.
-
     - type: text
       title: About color changes
       body: |-
@@ -458,7 +442,6 @@ en:
         **color_change_mask**
         Masks for the color-split areas, such as the inner hair color.
         Apply them to lilToon's main color adjustment or to the Main Color 2nd mask to recolor only those areas.
-
     - type: faq
       title: FAQ
       items:
@@ -488,7 +471,6 @@ en:
           a: Use them together with the iris shrink shape key.
         - q: After hiding the boot covers with shrink_boots_cover, the inside of the boots has no texture.
           a: Shadows are baked strongly into the boots and they have no inner thickness, so using them without the covers isn't really intended. shrink_boots_cover is meant for cases like loose long trousers whose hems cover the boots.
-
     - type: text
       title: Precautions
       body: |-
@@ -500,7 +482,6 @@ en:
         - We can't support problems caused by changing the height or by adding external gimmicks and tools.
         - As a guide to what is and isn't allowed for sensitive content, think of it as the same as Mame Friends' avatars.
         - If you find a critical bug, please contact the author via BOOTH messages or the question channel on the official Discord. The Discord link is in the Readme included in the download.
-
     - type: links
       title: Terms of Use
       body: |-
@@ -516,7 +497,6 @@ en:
           url: https://drive.google.com/file/d/1Xs-mXPUxoEXHKnCAUTglAl2BV12rwTsf/view?usp=drive_link
         - label: 服務條款（ZH）
           url: https://drive.google.com/file/d/1EhoLiG-ILI2UXjutGVeKK6Sd0nmF2MyK/view?usp=drive_link
-
     - type: text
       title: Credits
       body: |-
@@ -528,7 +508,6 @@ en:
 
         **Special thanks**
         All my friends in VRChat who gave advice, encouragement and much more
-
     - type: updates
       title: Updates
       items:
