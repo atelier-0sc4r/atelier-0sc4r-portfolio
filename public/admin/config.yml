@@ -152,6 +152,10 @@ collections:
     slug: '{{fields.work}}'
     identifier_field: title
     summary: '{{title}}'
+    # 編集画面は 1 枚だけ（プレビューと左右分割なし）。言語は上の「日本語｜英語」で切り替える
+    editor:
+      preview: false
+      second_pane: false
     fields:
       - name: work
         label: 対象の作品
