@@ -204,7 +204,17 @@ collections:
                 fields:
                   - { name: label, label: 項目名, widget: string, i18n: true }
                   - { name: value, label: 内容（改行で複数行。行頭「- 」で補足を一段下げる）, widget: text, i18n: true }
-              - { name: note, label: 表の下の補足（任意）, widget: markdown, required: false, modes: [raw, rich_text], i18n: true }
+              - name: notes
+                label: 表の下の補足（任意）
+                i18n: true
+                label_singular: 補足
+                widget: list
+                required: false
+                summary: '{{body | truncate(40)}}'
+                hint: 1 つずつ枠に分かれて表の下に並びます
+                fields:
+                  - { name: title, label: 見出し（任意）, widget: string, required: false, i18n: true }
+                  - { name: body, label: 本文, widget: markdown, modes: [raw, rich_text], i18n: true }
           - name: faq
             label: Q&A
             i18n: true
