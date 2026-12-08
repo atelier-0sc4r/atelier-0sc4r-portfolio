@@ -140,7 +140,7 @@ ja:
         2. ガイドに従い、Unity 2022.3.22f1のインストールまで完了させます。
         3. 『Create a new project』をクリックします。
         4. 『Unity 2022 Avatar Project』を選択し、プロジェクト名を入力してプロジェクトの保存場所を選びます。その後、『Create Project』を選択します。
-        5. 『Manage Project』からVRChatSDKのバージョンが最新か確認し、liltoonをUnityプロジェクトにインポートします。
+        5. 『Manage Project』から**VRChatSDKのバージョンが最新か確認し**、liltoonをUnityプロジェクトにインポートします。
         6. 『Open Project』をクリックします。
         7. BOOTHからダウンロードしたNebulowlのzipファイルを解凍し、`va01_nebulowl_(version).unitypackage` をプロジェクトにインポートします。
         8. atelier_0sc4r → va01_nebulowl → Prefab と開き、Prefab『Nebulowl』をHierarchy（画面左のリストのような見た目のウィンドウ）にドラッグアンドドロップします。
@@ -419,7 +419,7 @@ en:
         2. Follow its guide until Unity 2022.3.22f1 is installed.
         3. Click "Create a new project".
         4. Choose "Unity 2022 Avatar Project", enter a project name and a location, then click "Create Project".
-        5. In "Manage Project", make sure the VRChat SDK is up to date, and add lilToon to the project.
+        5. In "Manage Project", **make sure the VRChat SDK is up to date**, and add lilToon to the project.
         6. Click "Open Project".
         7. Unzip the Nebulowl file downloaded from BOOTH and import `va01_nebulowl_(version).unitypackage` into the project.
         8. Open atelier_0sc4r → va01_nebulowl → Prefab, and drag the "Nebulowl" prefab into the Hierarchy (the list-like window on the left).
