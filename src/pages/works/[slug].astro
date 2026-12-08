@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import { categoryLabel, getNumberedWorks, workDate } from '../../data/site';
+import { manualHrefByWork } from '../../data/manuals';
 
 export async function getStaticPaths() {
   const works = await getNumberedWorks();
@@ -14,6 +15,8 @@ const { work, code } = Astro.props;
 const { Content } = await render(work);
 const d = work.data;
 const hasBody = !!work.body?.trim();
+// 商品マニュアルがあれば BOOTH の隣にボタンを出す
+const manualHref = (await manualHrefByWork()).get(work.id);
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -48,13 +51,18 @@ const hasBody = !!work.body?.trim();
           )
         }
         {
-          d.links.length > 0 && (
+          (d.links.length > 0 || manualHref) && (
             <div class="links">
               {d.links.map((l, i) => (
                 <a class:list={['pill', i === 0 ? 'pill-accent' : 'pill-ghost']} href={l.url} rel="noopener" target="_blank">
                   {l.label.toUpperCase()} <Arrow dir="up-right" />
                 </a>
               ))}
+              {manualHref && (
+                <a class="pill pill-ghost" href={manualHref}>
+                  MANUAL <Arrow dir="right" />
+                </a>
+              )}
             </div>
           )
         }

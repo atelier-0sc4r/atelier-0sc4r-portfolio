@@ -1,0 +1,919 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { formatDate, site } from '../../data/site';
+import { md } from '../../data/markdown';
+import { anchorIds, getManuals, specLines, ui, type ManualLang, type ManualLocale } from '../../data/manuals';
+
+export async function getStaticPaths() {
+  const manuals = await getManuals();
+  return manuals.map((m) => ({ params: { slug: m.id }, props: { manual: m } }));
+}
+
+const { manual } = Astro.props;
+const { ja, en } = manual.data;
+const work = ja.work ? await getEntry('works', ja.work) : undefined;
+const booth = work?.data.links.find((l) => /booth/i.test(l.label) || /booth\.pm/.test(l.url));
+const ids = anchorIds(ja, en);
+
+// 言語ごとに Markdown を HTML にしておく
+async function prepare(loc: ManualLocale) {
+  return {
+    ...loc,
+    leadHtml: await md(loc.lead),
+    blocks: await Promise.all(
+      loc.blocks.map(async (b) => {
+        switch (b.type) {
+          case 'text':
+            return { ...b, html: await md(b.body) };
+          case 'specs':
+            return { ...b, noteHtml: await md(b.note) };
+          case 'faq':
+            return { ...b, items: await Promise.all(b.items.map(async (it) => ({ ...it, html: await md(it.a) }))) };
+          case 'links':
+            return { ...b, html: await md(b.body) };
+          case 'updates':
+            return b;
+        }
+      }),
+    ),
+  };
+}
+const langs: { key: ManualLang; data: Awaited<ReturnType<typeof prepare>> }[] = [{ key: 'ja', data: await prepare(ja) }];
+if (en) langs.push({ key: 'en', data: await prepare(en) });
+const titles = Object.fromEntries(langs.map((l) => [l.key, `${l.data.title} | ${site.name}`]));
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base title={(en ?? ja).title} description={ja.lead?.split('\n')[0]}>
+  <script is:inline define:vars={{ hasEn: !!en, titles }}>
+    // 描画前に言語を決める：?lang= → 前回選んだ言語 → ブラウザの言語
+    (function () {
+      var l = null;
+      try {
+        l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('osc:mlang');
+      } catch (e) {}
+      if (l !== 'ja' && l !== 'en') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
+      if (!hasEn) l = 'ja';
+      document.documentElement.dataset.mlang = l;
+      document.title = titles[l];
+    })();
+  </script>
+
+  <article class="manual" data-manual>
+    {
+      langs.map(({ key, data }) => (
+        <div class="lang" data-lang-pane={key} lang={key}>
+          <header class="head">
+            <p class="back">
+              {work ? (
+                <a href={`/works/${work.id}/`} lang="en">
+                  <Arrow dir="left" /> {work.data.title}
+                </a>
+              ) : (
+                <a href="/works/" lang="en">
+                  <Arrow dir="left" /> Works
+                </a>
+              )}
+            </p>
+            <h1>{data.title}</h1>
+            {data.leadHtml && <div class="lead" set:html={data.leadHtml} />}
+            <div class="meta">
+              <dl>
+                {data.updated && (
+                  <div>
+                    <dt>{ui[key].updated}</dt>
+                    <dd>
+                      <time datetime={iso(data.updated)}>{formatDate(data.updated)}</time>
+                    </dd>
+                  </div>
+                )}
+                {data.version && (
+                  <div>
+                    <dt>{ui[key].version}</dt>
+                    <dd>{data.version}</dd>
+                  </div>
+                )}
+              </dl>
+              <div class="actions">
+                {en && (
+                  <div class="switch" role="group" aria-label="Language">
+                    <button type="button" data-set-lang="ja" aria-pressed={String(key === 'ja')} lang="ja">
+                      日本語
+                    </button>
+                    <button type="button" data-set-lang="en" aria-pressed={String(key === 'en')} lang="en">
+                      English
+                    </button>
+                  </div>
+                )}
+                {booth && (
+                  <a class="pill pill-accent pill-sm" href={booth.url} target="_blank" rel="noopener" lang="en">
+                    BOOTH <Arrow dir="up-right" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </header>
+
+          <div class="layout">
+            <nav class="toc" aria-label={ui[key].index} data-toc>
+              <button type="button" class="toc-toggle" aria-expanded="false" data-toc-toggle>
+                <span class="toc-label">{ui[key].index}</span>
+                <span class="toc-now" data-toc-now>
+                  {data.blocks[0]?.title}
+                </span>
+                <span class="toc-icon" aria-hidden="true" />
+              </button>
+              <ol class="toc-list" data-toc-list>
+                {data.blocks.map((b, i) => (
+                  <li>
+                    <a href={`#${key}-${ids[i]}`} data-toc-link={`${key}-${ids[i]}`}>
+                      <span class="no" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span class="t">{b.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            <div class="content">
+              {data.blocks.map((b, i) => (
+                <section class={`block block-${b.type}`} id={`${key}-${ids[i]}`} data-section>
+                  <h2>{b.title}</h2>
+                  {b.type === 'text' && <div class="prose" set:html={b.html} />}
+                  {b.type === 'specs' && (
+                    <>
+                      <dl class="specs">
+                        {b.rows.map((r) => (
+                          <div class="row">
+                            <dt>{r.label}</dt>
+                            <dd>
+                              {specLines(r.value).map((l) =>
+                                l.sub ? <span class="sub">{l.text}</span> : <span class="main">{l.text}</span>,
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {b.noteHtml && <div class="prose note" set:html={b.noteHtml} />}
+                    </>
+                  )}
+                  {b.type === 'faq' && (
+                    <div class="faq">
+                      {b.items.map((it, n) => (
+                        <details>
+                          <summary>
+                            <span class="q" aria-hidden="true">
+                              Q{String(n + 1).padStart(2, '0')}
+                            </span>
+                            <span class="qt">{it.q}</span>
+                            <span class="plus" aria-hidden="true" />
+                          </summary>
+                          <div class="prose answer" set:html={it.html} />
+                        </details>
+                      ))}
+                    </div>
+                  )}
+                  {b.type === 'links' && (
+                    <>
+                      {b.html && <div class="prose" set:html={b.html} />}
+                      <ul class="linklist">
+                        {b.links.map((l) => (
+                          <li>
+                            <a href={l.url} target="_blank" rel="noopener">
+                              <span>{l.label}</span>
+                              <Arrow dir="up-right" />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {b.type === 'updates' && (
+                    <ol class="updates">
+                      {b.items.map((u) => (
+                        <li>
+                          <time datetime={iso(u.date)}>{formatDate(u.date)}</time>
+                          <p>
+                            {u.text.split('\n').filter(Boolean).map((t) => (
+                              <span>{t}</span>
+                            ))}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+              ))}
+              <p class="to-top">
+                <a href="#main" lang="en">
+                  <Arrow dir="up" /> {ui[key].top}
+                </a>
+              </p>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </article>
+</Base>
+
+<script>
+  // 言語の切り替え・目次の開閉・いま読んでいる見出しの表示
+  const root = document.documentElement;
+  const panes = () => [...document.querySelectorAll<HTMLElement>('[data-lang-pane]')];
+  const activePane = () => panes().find((p) => p.dataset.langPane === root.dataset.mlang) ?? panes()[0];
+  const titles = Object.fromEntries(
+    panes().map((p) => [p.dataset.langPane, `${p.querySelector('h1')?.textContent ?? ''} | Atelier 0sc4r`]),
+  );
+
+  let observer: IntersectionObserver | undefined;
+  const watch = () => {
+    observer?.disconnect();
+    const pane = activePane();
+    if (!pane) return;
+    const links = [...pane.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const now = pane.querySelector<HTMLElement>('[data-toc-now]');
+    const visible = new Set<string>();
+    const sections = [...pane.querySelectorAll<HTMLElement>('[data-section]')];
+    const mark = () => {
+      // 画面上部の帯にかかっている見出しのうち、いちばん上のもの
+      const id = sections.find((s) => visible.has(s.id))?.id;
+      if (!id) return;
+      links.forEach((a) => {
+        const on = a.dataset.tocLink === id;
+        a.toggleAttribute('aria-current', on);
+        if (on && now) now.textContent = a.querySelector('.t')?.textContent ?? '';
+      });
+    };
+    observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        mark();
+      },
+      { rootMargin: '-25% 0px -65% 0px' },
+    );
+    sections.forEach((s) => observer!.observe(s));
+  };
+
+  const setLang = (l: string) => {
+    const y = window.scrollY;
+    root.dataset.mlang = l;
+    document.title = titles[l] ?? document.title;
+    try {
+      localStorage.setItem('osc:mlang', l);
+    } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('lang', l);
+    url.hash = '';
+    history.replaceState(null, '', url);
+    // 切り替えた位置を保ったまま、押したボタンにフォーカスを戻す
+    window.scrollTo({ top: y });
+    activePane()?.querySelector<HTMLElement>(`[data-set-lang="${l}"]`)?.focus({ preventScroll: true });
+    watch();
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const langBtn = t.closest<HTMLElement>('[data-set-lang]');
+    if (langBtn) return setLang(langBtn.dataset.setLang!);
+    const toggle = t.closest<HTMLButtonElement>('[data-toc-toggle]');
+    if (toggle) {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    // スマホの目次：項目を選んだら閉じる
+    if (t.closest('[data-toc-link]')) {
+      document.querySelectorAll('[data-toc-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector<HTMLButtonElement>('[data-toc-toggle][aria-expanded="true"]');
+    if (open) {
+      open.setAttribute('aria-expanded', 'false');
+      open.focus();
+    }
+  });
+
+  // 別の言語のアンカー（#ja-… / #en-…）で開かれたら、その言語に合わせる
+  const m = location.hash.match(/^#(ja|en)-/);
+  if (m && m[1] !== root.dataset.mlang && panes().some((p) => p.dataset.langPane === m[1])) {
+    root.dataset.mlang = m[1];
+    document.title = titles[m[1]];
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+  watch();
+</script>
+
+<style>
+  /* 選ばれていない言語は隠す（スクリプトが動く前は日本語） */
+  :global(html:not([data-mlang='en'])) [data-lang-pane='en'],
+  :global(html[data-mlang='en']) [data-lang-pane='ja'] {
+    display: none;
+  }
+
+  .manual {
+    padding: calc(var(--header-h) + 28px) var(--gutter) 72px;
+  }
+
+  /* ── 見出しまわり ── */
+  .head {
+    display: grid;
+    gap: 18px;
+    padding-bottom: 28px;
+  }
+  .back {
+    margin: 0 0 6px;
+    font: 12px / 1 var(--f-small);
+    letter-spacing: 0.1em;
+  }
+  .back a:hover {
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 60px);
+    line-height: 1.08;
+    text-wrap: balance;
+    max-width: 18em;
+  }
+  .lead {
+    max-width: 40em;
+    color: var(--paper);
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .lead :global(p) {
+    margin: 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    border-top: 1px solid var(--line-strong);
+    padding-top: 16px;
+  }
+  .meta dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    margin: 0;
+  }
+  .meta dl div {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .meta dt {
+    font: 11px / 1.4 var(--f-small);
+    letter-spacing: 0.14em;
+    color: var(--mute);
+    text-transform: uppercase;
+  }
+  .meta dd {
+    margin: 0;
+    font: 13px / 1.4 var(--f-small);
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* 言語の切り替え：ひとつながりのピル */
+  .switch {
+    display: inline-flex;
+    height: 42px;
+    padding: 3px;
+    border: 1px solid var(--line-2);
+    border-radius: 9999px;
+  }
+  .switch button {
+    appearance: none;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--mute);
+    padding: 0 16px;
+    font: 13px / 1 var(--f-small);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-out),
+      color 0.3s var(--ease-out);
+  }
+  .switch button:hover {
+    color: var(--paper);
+  }
+  .switch button[aria-pressed='true'] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ── 本体：左に目次、右に本文 ── */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 80px);
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 12px);
+    align-self: start;
+    max-height: calc(100svh - var(--header-h) - var(--ticker-h) - 24px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .toc-toggle {
+    display: none;
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .toc-list a {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 6px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--mute);
+    transition: color 0.25s var(--ease-out);
+  }
+  .toc-list a:hover {
+    color: var(--paper);
+  }
+  .toc-list a[aria-current] {
+    color: var(--paper);
+  }
+  .toc-list .no {
+    font: 11px / 1.9 var(--f-small);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .toc-list a[aria-current] .no {
+    color: var(--accent);
+  }
+  .lang[lang='en'] .toc-list a {
+    font-family: var(--f-small);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── 本文 ── */
+  .content {
+    min-width: 0;
+  }
+  .block {
+    padding: 36px 0 44px;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 12px);
+  }
+  .block h2 {
+    margin: 0 0 22px;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  /* 日本語の見出しは Bitcount に字がないので本文書体で。文節の途中で折り返さない */
+  .lang[lang='ja'] .block h2,
+  .lang[lang='ja'] h1 {
+    font-family: var(--f-ja);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    word-break: auto-phrase;
+  }
+
+  .prose {
+    max-width: 42em;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .lang[lang='en'] .prose {
+    font-family: var(--f-ja);
+    line-height: 1.75;
+  }
+  .prose :global(:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .prose :global(p) {
+    margin: 0 0 1.1em;
+  }
+  .prose :global(strong) {
+    font-weight: 500;
+    color: var(--paper);
+    font-family: var(--f-small);
+    letter-spacing: 0.06em;
+    font-size: 13px;
+  }
+  .prose :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    overflow-wrap: anywhere;
+    transition:
+      text-decoration-thickness 0.2s,
+      text-underline-offset 0.2s;
+  }
+  .prose :global(a:hover) {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .prose :global(code) {
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--line-2);
+    background: var(--ink-2);
+    font: 0.86em / 1.6 var(--f-small);
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+  /* 箇条書き：小さな四角 */
+  .prose :global(ul) {
+    list-style: none;
+    margin: 0 0 1.1em;
+    padding: 0;
+  }
+  .prose :global(ul li) {
+    position: relative;
+    padding-left: 1.3em;
+    margin: 0.3em 0;
+  }
+  .prose :global(ul li::before) {
+    content: '';
+    position: absolute;
+    left: 0.15em;
+    top: 0.82em;
+    width: 5px;
+    height: 5px;
+    background: var(--paper);
+  }
+  .prose :global(ul ul) {
+    margin: 0.2em 0 0.4em;
+  }
+  .prose :global(ul ul li::before) {
+    background: none;
+    border: 1px solid var(--mute);
+  }
+  /* 手順：01, 02… をアクセント色の番号で。行のあいだに細い線 */
+  .prose :global(ol) {
+    list-style: none;
+    counter-reset: step;
+    margin: 0 0 1.1em;
+    padding: 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .prose :global(ol > li) {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 0 14px 3.2em;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose :global(ol > li::before) {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 14px;
+    font: 13px / 1.9 var(--f-small);
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  /* 仕様表 */
+  .specs {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .specs .row {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .specs dt {
+    font: 12px / 1.7 var(--f-small);
+    letter-spacing: 0.1em;
+    color: var(--mute);
+    padding-top: 2px;
+  }
+  .specs dd {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .lang[lang='en'] .specs dd {
+    font-family: var(--f-ja);
+  }
+  .specs .sub {
+    position: relative;
+    padding-left: 1.25em;
+    margin-bottom: 4px;
+    color: var(--mute);
+    font-size: 13px;
+  }
+  .specs .sub::before {
+    content: '';
+    position: absolute;
+    left: 0.3em;
+    top: 0;
+    height: 0.95em;
+    width: 0.55em;
+    border-left: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .note {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border: 1px solid var(--line-2);
+    background: var(--ink-2);
+    font-size: 14px;
+    max-width: none;
+  }
+
+  /* Q&A */
+  .faq {
+    border-top: 1px solid var(--line-strong);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq summary {
+    display: grid;
+    grid-template-columns: 44px 1fr 20px;
+    gap: 8px;
+    align-items: start;
+    padding: 16px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.7;
+    transition: color 0.25s var(--ease-out);
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary:hover .qt {
+    color: var(--accent);
+  }
+  .faq .q {
+    font: 12px / 2.1 var(--f-small);
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .lang[lang='en'] .faq .qt {
+    font-family: var(--f-ja);
+  }
+  .faq .qt {
+    transition: color 0.25s var(--ease-out);
+  }
+  /* ＋ が開くと × に */
+  .faq .plus {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    margin-top: 0.55em;
+    justify-self: end;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .faq .plus::before,
+  .faq .plus::after {
+    content: '';
+    position: absolute;
+    background: var(--paper);
+  }
+  .faq .plus::before {
+    left: 0;
+    right: 0;
+    top: 5.5px;
+    height: 1px;
+  }
+  .faq .plus::after {
+    top: 0;
+    bottom: 0;
+    left: 5.5px;
+    width: 1px;
+  }
+  .faq details[open] .plus {
+    transform: rotate(45deg);
+  }
+  .faq .answer {
+    padding: 0 28px 20px 52px;
+    color: var(--paper);
+    font-size: 14px;
+  }
+  .faq details[open] .answer {
+    animation: open 0.45s var(--ease-out);
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  /* リンク集（利用規約） */
+  .linklist {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    border-top: 1px solid var(--line-strong);
+  }
+  .linklist a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 56px;
+    padding: 0 16px 0 0;
+    border-bottom: 1px solid var(--line);
+    font: 14px / 1.3 var(--f-small);
+    letter-spacing: 0.04em;
+    transition: color 0.25s var(--ease-out);
+  }
+  .linklist a:hover {
+    color: var(--accent);
+  }
+
+  /* 更新履歴：日付と内容のトラックリスト */
+  .updates {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .updates li {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 4px 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .updates time {
+    font: 13px / 1.75 var(--f-small);
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .updates p {
+    margin: 0;
+    display: grid;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .lang[lang='en'] .updates p {
+    font-family: var(--f-ja);
+  }
+
+  .to-top {
+    margin: 28px 0 0;
+    font: 12px / 1 var(--f-small);
+    letter-spacing: 0.1em;
+  }
+  .to-top a:hover {
+    color: var(--accent);
+  }
+
+  /* ── スマホ：目次は上に貼りつく帯になり、押すと開く ── */
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .toc {
+      top: var(--header-h);
+      z-index: 5;
+      max-height: none;
+      overflow: visible;
+      margin: 0 calc(var(--gutter) * -1);
+      padding: 0 var(--gutter);
+      background: var(--ink);
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+    }
+    .toc-toggle {
+      appearance: none;
+      display: grid;
+      grid-template-columns: auto 1fr 12px;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--paper);
+      text-align: left;
+      cursor: pointer;
+    }
+    .toc-label {
+      font: 11px / 1 var(--f-small);
+      letter-spacing: 0.14em;
+      color: var(--mute);
+      text-transform: uppercase;
+    }
+    .toc-now {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+    .lang[lang='en'] .toc-now {
+      font-family: var(--f-small);
+    }
+    .toc-icon {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      transition: transform 0.4s var(--ease-out);
+    }
+    .toc-icon::before,
+    .toc-icon::after {
+      content: '';
+      position: absolute;
+      background: var(--paper);
+    }
+    .toc-icon::before {
+      left: 0;
+      right: 0;
+      top: 5.5px;
+      height: 1px;
+    }
+    .toc-icon::after {
+      top: 0;
+      bottom: 0;
+      left: 5.5px;
+      width: 1px;
+    }
+    .toc-toggle[aria-expanded='true'] .toc-icon {
+      transform: rotate(45deg);
+    }
+    .toc-list {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      max-height: min(70svh, 520px);
+      overflow-y: auto;
+      padding: 4px var(--gutter) 12px;
+      background: var(--ink);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .toc-toggle[aria-expanded='true'] + .toc-list {
+      display: block;
+    }
+    .block {
+      scroll-margin-top: calc(var(--header-h) + 60px);
+    }
+    .specs .row {
+      grid-template-columns: 1fr;
+    }
+    .updates li {
+      grid-template-columns: 1fr;
+    }
+    .faq .answer {
+      padding: 0 0 20px 52px;
+    }
+  }
+  @media (max-width: 520px) {
+    .faq summary {
+      grid-template-columns: 36px 1fr 16px;
+    }
+    .faq .answer {
+      padding-left: 44px;
+    }
+    .meta {
+      align-items: flex-start;
+    }
+  }
+</style>

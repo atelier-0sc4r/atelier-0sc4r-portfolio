@@ -1,0 +1,555 @@
+ja:
+  work: nebulowl
+  title: ねびゅろーる マニュアル
+  lead: |-
+    オリジナル3Dモデル『Nebulowl』-ねびゅろーる- の仕様・導入方法・よくある質問をまとめたページです。
+    ご利用の前に、必ず利用規約をご確認ください。
+  updated: 2026-12-06
+  draft: false
+  blocks:
+    - type: text
+      title: はじめに
+      body: |-
+        Nebula + Owl で Nebulowl（ねびゅろーる）と言います。
+        サイバーでパンクなフクロウ系の、クールで愉快な女の子です。
+        シャカイの鎖をパワーで引き千切り、自由気ままにネットの海を飛び回っています。
+
+        VRChatでの利用を想定した3Dモデルです。
+        パフォーマンスランクをMediumに収めた上で、改変用の余裕を持たせています。
+        アニメ調とリアル調のいいとこ取りをしたリッチな質感を目指しました。
+
+        - [サンプル試着ワールド](https://vrchat.com/home/world/wrld_361193a2-0ead-4a5f-bdc1-227c44f66512/info)
+        - SNS用タグ：#Nebulowl3D
+
+    - type: text
+      title: 内容物
+      body: |-
+        - 本体データ
+          - Nebulowl本体 UnityPackage
+          - fbx
+          - license
+        - 個別ダウンロード
+          - texture_psd
+          - Nebulowl もちふぃった～プロファイル UnityPackage
+
+    - type: specs
+      title: 仕様
+      rows:
+        - label: パフォーマンスランク
+          value: |-
+            Medium（PC）
+            Poor（Quest / Android / iOS）
+        - label: 必須VCCパッケージ
+          value: |-
+            VRChatSDK 3.10.6以上
+            liltoon 2.3.4以上
+        - label: 推奨VCCパッケージ
+          value: |-
+            Modular Avatar 1.18.1以上
+            - 追加Exメニュー及びもちふぃった～に必要
+            AvatarMenuCreatorForMA
+            - 追加Exメニューに必要
+            AAO: Avatar Optimizer 1.18.1以上
+            - デフォルト衣装の部分削除や、着せ替え改変後の最適化に有用
+        - label: ポリゴン数
+          value: |-
+            PC版総計：△64,982
+            - 頭+体：△16,113
+            - 髪：△12,259
+            - 衣装総計：△36,610
+            Mobile：△19,968
+            - 修正などにより若干数値が異なる可能性がございます
+        - label: Skinned Mesh Renderers
+          value: |-
+            PC：6
+            Mobile：2
+        - label: マテリアルスロット数
+          value: |-
+            PC：6
+            Mobile：4
+        - label: PhysBones Components
+          value: |-
+            PC：11
+            Mobile：8
+        - label: Synced Parameter
+          value: 総計：8bit
+        - label: シェイプキー
+          value: |-
+            表情用：300以上
+            各種カスタム用シェイプキー
+            各種シュリンクシェイプキー
+            high heel シェイプキー
+            flat chest シェイプキー
+            MMD用表情シェイプキー
+        - label: 表情アニメーション
+          value: |-
+            メニューで切り替え可能な2セット分の表情アニメーションを実装済み
+            独自アニメーター設計により、左右の手で先に変化させた表情を優先
+            EXメニューから表情固定可能
+            フェイストラッキング対応
+        - label: シェーダー
+          value: |-
+            PC：liltoon
+            Mobile：Toon Standard
+        - label: Expression Menu
+          value: |-
+            Face Emote Lock
+            - 表情を現在のものに固定
+            Face Set Passion
+            - 表情セットを切り替え
+            Disable Jump Motion
+            - ジャンプアニメーションを無効化
+            Reset Tracking
+            - トラッキングをリセットするボタン
+            Dance Face Off
+            - 特定状況で表情アニメーションをカット
+            Emote
+        - label: 構築環境
+          value: |-
+            VRChatSDK 3.10.4
+            liltoon 2.3.4
+            Unity 2022.3.22f1
+            Blender 5.0.1
+        - label: その他
+          value: |-
+            VRCSDK3.0対応
+            LipSync対応
+            PhysBone設定済
+            MMD対応
+            専用のIdle, Crouch, Prone, Sit, AFKポーズ設定済
+            Write Defaults は全てONで設計
+            Modular Avatarで構築したデフォルト衣装の切替メニューを同梱
+            素体あり
+            フルボディトラッキング対応
+      note: |-
+        Modular Avatar不使用で基礎設計を構築しております。しかし、同梱の追加メニューなどはModular Avatar必須となっております。
+        Modular AvatarはVRChatのアバター構築の必須インフラと言えるツールである為、導入を強く推奨します。
+
+        Skinned Mesh Renderersおよびマテリアルスロット数を節約するため、衣装をある程度同じメッシュにまとめております。
+        衣装に部分削除用のシュリンクシェイプキーを入れてございますので、こちらをご活用ください。
+        また、Avatar Optimizerのremove mesh by blendshape機能であれば、ポリゴン数を減らしながら綺麗にパーツごとに削除することが可能です。
+
+    - type: text
+      title: VRChatへのアップロード方法
+      body: |-
+        データのダウンロードおよびアップロードには、PCが必要です。
+        また、VRChatアカウントのユーザーランクがNew User以上になっている必要があります。
+
+        1. VRChat Creator Companionをダウンロードし、インストールします。
+           [vrchat.com/home/download](https://vrchat.com/home/download)
+        2. ガイドに従い、Unity 2022.3.22f1のインストールまで完了させます。
+        3. 『Create a new project』をクリックします。
+        4. 『Unity 2022 Avatar Project』を選択し、プロジェクト名を入力してプロジェクトの保存場所を選びます。その後、『Create Project』を選択します。
+        5. 『Manage Project』からVRChatSDKのバージョンが最新か確認し、liltoonをUnityプロジェクトにインポートします。
+        6. 『Open Project』をクリックします。
+        7. BOOTHからダウンロードしたNebulowlのzipファイルを解凍し、`va01_nebulowl_(version).unitypackage` をプロジェクトにインポートします。
+        8. atelier_0sc4r → va01_nebulowl → Prefab と開き、Prefab『Nebulowl』をHierarchy（画面左のリストのような見た目のウィンドウ）にドラッグアンドドロップします。
+        9. 画面上側のツールバーから『VRChat SDK』→『Show Control Panel』と選択してVRCSDKのコントロールパネルを開き、Build & Publishを押してアバターをアップロードすれば完了です。
+
+    - type: text
+      title: もちふぃった～
+      body: |-
+        - もちふぃった～プロファイルが、購入済み商品のダウンロードページからダウンロード可能です。
+        - 順／逆変換の両方向に対応しております。
+        - ハイヒールブーツなどの靴類は少し形状が合わない場合があります。その場合はAAOのmesh delete機能やシュリンクシェイプキーで素体の足を消してください。
+        - もちふぃった～は常に最新バージョンにアップデートして使用することを強く推奨いたします。
+        - 衣装の変換結果について、個別でのサポートは対応が難しい為受け付けておりません。ご了承ください。
+        - もちふぃった～に関するお問い合わせは、もちふぃった～側の公式（NINE GATES）様へよろしくお願いいたします。餅は餅屋です。
+
+    - type: text
+      title: 表情アニメーションについて
+      body: |-
+        付属の表情アニメーションは、`===== ○○○○ animation =====` とついたグループ下のシェイプキーを全て0〜100にアニメーションするようにして作成しております。
+        これは表情アニメーションの際、顔が破綻せず、確実に狙った表情にできるメリットがございます。
+        こちらのシェイプキーを顔メッシュのInspectorから操作しても表情アニメーションで上書きされてしまいますので、顔改変の際はアニメーションの方を編集いただけますと幸いです。
+
+        `===== ○○○○ custom =====` とついたグループ下のシェイプキー（cus_ で始まるシェイプキー）は、表情アニメーションとは関係なく変更を設定できるよう構築しております。お顔のカスタマイズにご活用ください。
+
+        `===== vrc lip sync =====`、`===== vrc eye =====`、`===== mmd =====` とついたグループ下のシェイプキーは、不具合の原因となりますので表情改変などで触れないようお願いいたします。
+
+    - type: text
+      title: 色改変について
+      body: |-
+        materialフォルダ内の bonus texture と color_change_mask に、色改変がしやすくなるテクスチャを格納しております。
+        prefab → alternative_color 内の『Nebulowl_alternative_color_02 Variant』が色改変のサンプルPrefabになっておりますので、こちらのマテリアルを参考にいただけると幸いです。
+
+        **bonus texture**
+        モノクロの髪テクスチャを格納しております。ベースカラーが邪魔になる場合に便利です。
+
+        **color_change_mask**
+        髪のインナーカラーなど、色分けをしている部分のマスク画像です。
+        liltoonのメインカラーにある色調補正や、メインカラー2ndのマスクに適用すると、部分的に色変更を適用することができます。
+
+    - type: faq
+      title: よくある質問
+      items:
+        - q: リップシンクが動かない！
+          a: プロジェクトのVRCSDKのバージョンを最新版に更新してください。（SDK3.10.6以降のみのLipSync設定を使用しております。）
+        - q: 通常衣装の切り替えギミックはデフォルトで入っていないのですか？
+          a: |-
+            通常衣装を外し他の服に着せ替えてアバターを使う際に無駄となってしまうため、Modular Avatarを使った外部ギミックといたしました。
+            利用する場合は、Modular AvatarとAvatarMenuCreatorForMAをプロジェクトにインポートした後、prefab → extra_gimmicks(MA) → preview_menu の中に『Preview_cloth_menu』というPrefabが入っておりますので、こちらをHierarchyのアバターの直下に配置してご利用ください。
+        - q: サンプルアバターにあった髪や歯のカスタムメニューは？
+          a: 上記の衣装切り替えと同じく、外部ギミックとしております。衣装切り替えメニューのPrefabと同じ場所に『Preview_face_menu』というPrefabが入っておりますので、こちらをHierarchyのアバターの直下に配置してご利用ください。
+        - q: 通常衣装の多くが同じオブジェクトにまとまっているのですが、一部だけ削除などはできないのですか？
+          a: |-
+            衣装に部分削除用のシュリンクシェイプキーを入れてございますので、こちらをご活用ください。
+            また、Avatar Optimizerのremove mesh by blendshape機能であれば、ポリゴン数を減らしながら綺麗に削除することが可能です。
+        - q: Quest対応のPrefabは無いのですか？
+          a: Quest / Mobile用Prefabを追加いたしました！（2026.12.06）
+        - q: オッドアイにできるようUVは分かれていますか？
+          a: はい、目のUVは左右で分かれております。
+        - q: ネイルをつけたいのですが、デフォルトの爪は消せますか？
+          a: 爪のシュリンクシェイプキーがございますので、こちらでデフォルトの爪を消すことが可能です。爪を短くするシェイプキーもございます。
+        - q: irisの前後左右上下の移動幅について、枠を貫通しちゃうくらいの移動幅があるけど…？
+          a: 目はirisを小さくするシェイプキーと併用する想定であり、あえて貫通以上まで移動できるようにしております。お顔を壊さないよう程度を調整してご利用ください。
+        - q: mouth_aを100（口を開けた状態）でupper_tooth_shrinkのシェイプキーを使うと歯が残る
+          a: シェイプキーの仕様でメッシュが出てくることがございます。upper_tooth_backwardを併用して、口の奥に隠すことをご検討ください。
+        - q: optionのblack_eye, white_eye, guruguru_eye, cat_eyeをONにしたとき、通常の瞳は表示されたままなのですが…？
+          a: irisのshrinkシェイプキーと併用してご利用ください。
+        - q: shrink_boots_coverを使いブーツカバーを消した際、残っているブーツの内側にテクスチャが無い
+          a: 影をブーツに濃くベイクしており、またブーツも中の厚みがないため、基本的にカバー無しでの運用は考慮されておりません。shrink_boots_coverは、ルーズな長ズボンを着せて裾をブーツに被せるなどのパターンにて活用できるシェイプキーです。
+
+    - type: text
+      title: 注意事項
+      body: |-
+        - ショップの都合およびダウンロード商品の特性上、返品や返金には対応いたしかねます。
+        - 本データを利用したことにより生じた何らかの損害、トラブル等に対し、当方は一切責任を負いません。
+        - 当ショップ以外で『オリジナル3Dモデル『Nebulowl』- ねびゅろーる -』の販売はしておりません。当ショップ以外で配布されているものにはウイルス等が仕込まれている可能性があるので、ダウンロードしないようにしてください。
+        - 公式のサンプルアバター（アップロード者：おすかー）以外のPublicアバターは、全て規約違反のアップロードのため利用しないでください。
+        - VRChatへの基本的なアップロード方法や、改変方法に関しての個別でのサポートは行っておりません。
+        - 身長変更や各種外部ギミック・ツールの導入により生じた問題へも対応いたしかねます。
+        - 当アバターのセンシティブ表現に関するNGの温度感としては、まめフレンズさんのアバターと同等とお考えいただけるとイメージしやすいものとなっております。
+        - 致命的な不具合がある場合、作者までBOOTHのメッセージ機能もしくは公式Discordの質問受付チャンネルにてお問い合わせいただけると幸いです。公式Discordのリンクはダウンロードデータ内のReadmeに記載してあります。
+
+    - type: links
+      title: 利用規約
+      body: |-
+        本利用規約は、あしやまひろこ（@hiorko_TB）さんが作成したVN3ライセンスを改変して作成されています（[vn3.org](https://www.vn3.org/)）。
+        本モデルをご購入いただいた時点で、本利用規約に同意されたものとみなします。必ず本利用規約をご利用前にご確認ください。
+        他の言語との間に相違がある場合、日本語版の利用規約が優先されます。
+      links:
+        - label: 利用規約（JP）
+          url: https://drive.google.com/file/d/1owUfRzFBsayC-NDFt29URpEkB20UTbPl/view?usp=drive_link
+        - label: Terms of Use（EN）
+          url: https://drive.google.com/file/d/1tVt6b4l0QCrFjIOu6Bplv66twoCDNqsX/view?usp=drive_link
+        - label: 이용규약（KO）
+          url: https://drive.google.com/file/d/1Xs-mXPUxoEXHKnCAUTglAl2BV12rwTsf/view?usp=drive_link
+        - label: 服務條款（ZH）
+          url: https://drive.google.com/file/d/1EhoLiG-ILI2UXjutGVeKK6Sd0nmF2MyK/view?usp=drive_link
+
+    - type: text
+      title: クレジット
+      body: |-
+        **デザイン・モデリング・Unity実装ほか大体全部**
+        おすかー（[@0sc4r_N4](https://x.com/0sc4r_N4)）
+
+        **テスト協力**
+        ぶるまう（[@BuBuBuBluMou](https://x.com/BuBuBuBluMou)）
+
+        **Special thanks**
+        VRChatで相談に乗ってくれたり褒めてくれたりなどなどしてくださったフレンドの皆様
+
+        ※敬称略
+
+    - type: updates
+      title: 更新履歴
+      items:
+        - date: 2026-12-06
+          text: |-
+            Quest / Mobile用軽量Prefabを追加
+            フェイストラッキングに対応
+            Animatorを改良
+        - date: 2026-12-01
+          text: デフォルトメニューの表情切り替えアイコンを改善
+        - date: 2026-10-22
+          text: マスクテクスチャのsRGBにチェックが入っていた点を修正
+        - date: 2026-09-25
+          text: |-
+            付属psdを改善
+            細かくレイヤー分けされたpsdを追加（サブスタの仕様の関係で色味が若干変わっております）
+        - date: 2026-09-24
+          text: ジャケットのウェイト等を少々修正
+        - date: 2026-09-16
+          text: オッドアイ用のマスクテクスチャを追加
+        - date: 2026-09-15
+          text: ジャケットのPhysBoneに付けたConstraintの値を微調整
+        - date: 2026-09-12
+          text: 販売開始
+
+en:
+  work: nebulowl
+  title: Nebulowl Manual
+  lead: |-
+    Specifications, setup and FAQ for the original 3D model "Nebulowl".
+    Please read the Terms of Use before using the model.
+  updated: 2026-12-06
+  draft: false
+  blocks:
+    - type: text
+      title: Overview
+      body: |-
+        "Nebulowl" is a combination of "Nebula" and "Owl."
+        She is a cool, playful girl with a cyber-punk owl theme.
+        Breaking the chains of society with pure power, she flies freely across the vast sea of the internet.
+
+        This 3D model is designed for use in VRChat.
+        It is optimized to a Medium performance rank while leaving ample room for customization.
+        Created with rich textures in mind, it captures the best of both anime and realistic styles.
+
+        - [Sample fitting world](https://vrchat.com/home/world/wrld_361193a2-0ead-4a5f-bdc1-227c44f66512/info)
+        - Hashtag for SNS: #Nebulowl3D
+
+    - type: text
+      title: Contents
+      body: |-
+        - Main data
+          - Nebulowl UnityPackage
+          - fbx
+          - license
+        - Separate downloads
+          - texture_psd
+          - Nebulowl Mochifitter profile UnityPackage
+
+    - type: specs
+      title: Specifications
+      rows:
+        - label: Performance rank
+          value: |-
+            Medium (PC)
+            Poor (Quest / Android / iOS)
+        - label: Required VCC packages
+          value: |-
+            VRChat SDK 3.10.6 or later
+            lilToon 2.3.4 or later
+        - label: Recommended VCC packages
+          value: |-
+            Modular Avatar 1.18.1 or later
+            - Required for the extra Expression menus and Mochifitter
+            AvatarMenuCreatorForMA
+            - Required for the extra Expression menus
+            AAO: Avatar Optimizer 1.18.1 or later
+            - Useful for removing parts of the default outfit and optimizing after outfit changes
+        - label: Polygons
+          value: |-
+            PC total: △64,982
+            - Head + body: △16,113
+            - Hair: △12,259
+            - Outfit total: △36,610
+            Mobile: △19,968
+            - Numbers may differ slightly after updates
+        - label: Skinned Mesh Renderers
+          value: |-
+            PC: 6
+            Mobile: 2
+        - label: Material slots
+          value: |-
+            PC: 6
+            Mobile: 4
+        - label: PhysBones components
+          value: |-
+            PC: 11
+            Mobile: 8
+        - label: Synced parameters
+          value: 'Total: 8 bits'
+        - label: Shape keys
+          value: |-
+            300+ for expressions
+            Custom shape keys
+            Shrink shape keys
+            High-heel shape key
+            Flat-chest shape key
+            MMD expression shape keys
+        - label: Expression animations
+          value: |-
+            Two sets of expressions, switchable from the menu
+            Custom animator: the expression triggered first by either hand takes priority
+            Expressions can be locked from the Expression menu
+            Face tracking support
+        - label: Shader
+          value: |-
+            PC: lilToon
+            Mobile: Toon Standard
+        - label: Expression menu
+          value: |-
+            Face Emote Lock
+            - Locks the current expression
+            Face Set Passion
+            - Switches the expression set
+            Disable Jump Motion
+            - Turns off the jump animation
+            Reset Tracking
+            - Resets tracking
+            Dance Face Off
+            - Cuts expression animations in certain situations
+            Emote
+        - label: Built with
+          value: |-
+            VRChat SDK 3.10.4
+            lilToon 2.3.4
+            Unity 2022.3.22f1
+            Blender 5.0.1
+        - label: Other
+          value: |-
+            VRChat SDK 3.0
+            Lip sync
+            PhysBones set up
+            MMD compatible
+            Custom Idle, Crouch, Prone, Sit and AFK poses
+            Write Defaults: all ON
+            Outfit toggle menu for the default outfit, built with Modular Avatar
+            Base body included
+            Full-body tracking support
+      note: |-
+        The base avatar is built without Modular Avatar, but the included extra menus require it.
+        Modular Avatar is essentially core infrastructure for VRChat avatars, so we strongly recommend installing it.
+
+        To save Skinned Mesh Renderers and material slots, much of the outfit is merged into the same meshes.
+        Use the shrink shape keys on the outfit to hide individual parts.
+        Avatar Optimizer's "Remove Mesh By BlendShape" removes those parts cleanly and lowers the polygon count at the same time.
+
+    - type: text
+      title: Uploading to VRChat
+      body: |-
+        You need a PC to download and upload the data.
+        Your VRChat account must be at the New User trust rank or higher.
+
+        1. Download and install the VRChat Creator Companion.
+           [vrchat.com/home/download](https://vrchat.com/home/download)
+        2. Follow its guide until Unity 2022.3.22f1 is installed.
+        3. Click "Create a new project".
+        4. Choose "Unity 2022 Avatar Project", enter a project name and a location, then click "Create Project".
+        5. In "Manage Project", make sure the VRChat SDK is up to date, and add lilToon to the project.
+        6. Click "Open Project".
+        7. Unzip the Nebulowl file downloaded from BOOTH and import `va01_nebulowl_(version).unitypackage` into the project.
+        8. Open atelier_0sc4r → va01_nebulowl → Prefab, and drag the "Nebulowl" prefab into the Hierarchy (the list-like window on the left).
+        9. From the top toolbar, choose "VRChat SDK" → "Show Control Panel", then press Build & Publish to upload the avatar.
+
+    - type: text
+      title: Mochifitter
+      body: |-
+        - The Mochifitter profile can be downloaded from the download page of your purchased item.
+        - Both forward and reverse conversion are supported.
+        - Shoes such as high-heel boots may not fit perfectly. In that case, hide the base body's feet with AAO's mesh delete feature or the shrink shape keys.
+        - We strongly recommend always using the latest version of Mochifitter.
+        - We can't offer individual support for outfit conversion results. Thank you for understanding.
+        - For questions about Mochifitter itself, please contact its developer, NINE GATES.
+
+    - type: text
+      title: About expression animations
+      body: |-
+        The included expression animations drive every shape key under the `===== ○○○○ animation =====` groups between 0 and 100.
+        This keeps the face from breaking and makes sure each expression looks exactly as intended.
+        Because of this, changing those shape keys from the face mesh's Inspector will be overwritten by the animations. When editing the face, please edit the animations instead.
+
+        Shape keys under the `===== ○○○○ custom =====` groups (those starting with cus_) are independent of the expression animations. Use them to customize the face.
+
+        Please don't touch the shape keys under `===== vrc lip sync =====`, `===== vrc eye =====` and `===== mmd =====`; changing them causes problems.
+
+    - type: text
+      title: About color changes
+      body: |-
+        The material folder contains "bonus texture" and "color_change_mask", textures that make recoloring easier.
+        prefab → alternative_color → "Nebulowl_alternative_color_02 Variant" is a sample recolored prefab; use its materials as a reference.
+
+        **bonus texture**
+        A monochrome hair texture, handy when the base color gets in the way.
+
+        **color_change_mask**
+        Masks for the color-split areas, such as the inner hair color.
+        Apply them to lilToon's main color adjustment or to the Main Color 2nd mask to recolor only those areas.
+
+    - type: faq
+      title: FAQ
+      items:
+        - q: Lip sync doesn't work!
+          a: Update the VRChat SDK in your project to the latest version. (The lip sync setup requires SDK 3.10.6 or later.)
+        - q: Isn't the default outfit toggle included?
+          a: |-
+            It would be wasted when you replace the default outfit with other clothes, so it's provided as an external gimmick using Modular Avatar.
+            To use it, import Modular Avatar and AvatarMenuCreatorForMA into the project, then place the "Preview_cloth_menu" prefab from prefab → extra_gimmicks(MA) → preview_menu directly under the avatar in the Hierarchy.
+        - q: Where are the hair and teeth custom menus from the sample avatar?
+          a: Like the outfit toggle, they're an external gimmick. Place the "Preview_face_menu" prefab, in the same folder as the outfit toggle prefab, directly under the avatar in the Hierarchy.
+        - q: Much of the default outfit is merged into one object. Can I remove just part of it?
+          a: |-
+            Use the shrink shape keys on the outfit.
+            Avatar Optimizer's "Remove Mesh By BlendShape" removes those parts cleanly while lowering the polygon count.
+        - q: Is there a Quest-compatible prefab?
+          a: A Quest / Mobile prefab was added on 2026.12.06!
+        - q: Are the eye UVs split so I can make odd eyes?
+          a: Yes, the left and right eye UVs are separate.
+        - q: I want to add nails. Can I hide the default nails?
+          a: Yes, use the nail shrink shape key. There is also a shape key that shortens the nails.
+        - q: The iris can move far enough to go through the eye frame…?
+          a: The eyes are meant to be used together with the shape key that makes the iris smaller, so the movement range intentionally goes past the frame. Adjust the amount so the face doesn't break.
+        - q: With mouth_a at 100 (mouth open), upper_tooth_shrink leaves some teeth visible.
+          a: Because of how shape keys work, some mesh can show. Try combining it with upper_tooth_backward to hide the teeth deeper in the mouth.
+        - q: When I turn on the black_eye, white_eye, guruguru_eye or cat_eye options, the normal iris still shows…?
+          a: Use them together with the iris shrink shape key.
+        - q: After hiding the boot covers with shrink_boots_cover, the inside of the boots has no texture.
+          a: Shadows are baked strongly into the boots and they have no inner thickness, so using them without the covers isn't really intended. shrink_boots_cover is meant for cases like loose long trousers whose hems cover the boots.
+
+    - type: text
+      title: Precautions
+      body: |-
+        - Due to the nature of digital products, we cannot accept returns or offer refunds.
+        - We are not responsible for any damage or trouble caused by using this data.
+        - "Nebulowl" is sold only in this shop. Copies distributed anywhere else may contain viruses, so please don't download them.
+        - Every public avatar other than the official sample avatar (uploaded by 0sc4r) violates the terms of use. Please don't use them.
+        - We don't offer individual support for basic uploading to VRChat or for customization.
+        - We can't support problems caused by changing the height or by adding external gimmicks and tools.
+        - As a guide to what is and isn't allowed for sensitive content, think of it as the same as Mame Friends' avatars.
+        - If you find a critical bug, please contact the author via BOOTH messages or the question channel on the official Discord. The Discord link is in the Readme included in the download.
+
+    - type: links
+      title: Terms of Use
+      body: |-
+        These terms are adapted from the VN3 license created by Hiroko Ashiyama (@hiorko_TB) ([vn3.org](https://www.vn3.org/)).
+        By purchasing this model, you agree to these terms. Please read them before use.
+        If the versions in different languages differ, the Japanese version takes precedence.
+      links:
+        - label: 利用規約（JP）
+          url: https://drive.google.com/file/d/1owUfRzFBsayC-NDFt29URpEkB20UTbPl/view?usp=drive_link
+        - label: Terms of Use（EN）
+          url: https://drive.google.com/file/d/1tVt6b4l0QCrFjIOu6Bplv66twoCDNqsX/view?usp=drive_link
+        - label: 이용규약（KO）
+          url: https://drive.google.com/file/d/1Xs-mXPUxoEXHKnCAUTglAl2BV12rwTsf/view?usp=drive_link
+        - label: 服務條款（ZH）
+          url: https://drive.google.com/file/d/1EhoLiG-ILI2UXjutGVeKK6Sd0nmF2MyK/view?usp=drive_link
+
+    - type: text
+      title: Credits
+      body: |-
+        **Design, modeling, Unity setup and pretty much everything else**
+        0sc4r ([@0sc4r_N4](https://x.com/0sc4r_N4))
+
+        **Testing**
+        ぶるまう ([@BuBuBuBluMou](https://x.com/BuBuBuBluMou))
+
+        **Special thanks**
+        All my friends in VRChat who gave advice, encouragement and much more
+
+    - type: updates
+      title: Updates
+      items:
+        - date: 2026-12-06
+          text: |-
+            Added a lightweight Quest / Mobile prefab
+            Added face tracking support
+            Improved the Animator
+        - date: 2026-12-01
+          text: Improved the expression icons in the default menu
+        - date: 2026-10-22
+          text: Fixed the sRGB checkbox being on for the mask textures
+        - date: 2026-09-25
+          text: |-
+            Improved the included PSD
+            Added a PSD with finer layers (colors differ slightly due to Substance Painter)
+        - date: 2026-09-24
+          text: Small fixes to the jacket weights
+        - date: 2026-09-16
+          text: Added mask textures for odd eyes
+        - date: 2026-09-15
+          text: Fine-tuned the Constraint values on the jacket PhysBones
+        - date: 2026-09-12
+          text: Released

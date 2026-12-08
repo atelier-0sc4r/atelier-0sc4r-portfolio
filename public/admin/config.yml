@@ -16,6 +16,12 @@ backend:
 
 locale: ja
 
+# 多言語（マニュアルだけで使う）。1 ファイルの中に ja: と en: を並べて保存する
+i18n:
+  structure: single_file
+  locales: [ja, en]
+  default_locale: ja
+
 media_folder: public/images
 public_folder: /images
 
@@ -132,3 +138,107 @@ collections:
       - { name: link, label: リンク先（作品ページや外部 URL）, widget: string, required: false }
       - { name: draft, label: 下書き（非公開）, widget: boolean, default: true }
       - { name: body, label: 本文, widget: markdown, required: false, modes: [raw, rich_text], hint: 'Enter 1 回で行間なしの改行、空行（Enter 2 回）で行間ありの段落。リンクは [文字](URL)' }
+
+  # 商品マニュアル（/manual/作品のスラッグ/）。BOOTH の説明文の詳しい版を日英で
+  - name: manuals
+    label: マニュアル
+    label_singular: マニュアル
+    folder: src/content/manuals
+    extension: yml
+    format: yaml
+    create: true
+    i18n: true
+    # ファイル名＝対象の作品のスラッグ（URL も /manual/nebulowl/ のようになる）
+    slug: '{{fields.work}}'
+    identifier_field: title
+    summary: '{{title}}'
+    fields:
+      - name: work
+        label: 対象の作品
+        widget: relation
+        collection: works
+        value_field: '{{slug}}'
+        search_fields: [title, subtitle]
+        display_fields: ['{{title}}（{{subtitle}}）']
+        i18n: duplicate
+        hint: 作品ページに「MANUAL」ボタンが出ます
+      - { name: title, label: ページのタイトル, widget: string, i18n: true, hint: '例：Nebulowl Manual／ねびゅろーる マニュアル' }
+      - { name: lead, label: 冒頭の一文（任意）, widget: text, required: false, i18n: true }
+      - { name: version, label: バージョン（任意）, widget: string, required: false, i18n: duplicate }
+      - { name: updated, label: 最終更新日, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false, i18n: duplicate }
+      - { name: draft, label: 下書き（非公開）, widget: boolean, default: true, i18n: duplicate }
+      - name: blocks
+        label: 中身（ブロック）
+        label_singular: ブロック
+        widget: list
+        i18n: true
+        hint: 上から順に並び、見出しが左の目次になります。英語タブでは同じ順番で翻訳してください
+        typeKey: type
+        summary: '{{title}}'
+        types:
+          - name: text
+            label: 文章
+            widget: object
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: 見出し, widget: string }
+              - { name: body, label: 本文, widget: markdown, modes: [raw, rich_text], hint: 'Enter 1 回で改行、空行で段落。箇条書きは「- 」、手順は「1. 」、リンクは [文字](URL)' }
+          - name: specs
+            label: 仕様表
+            widget: object
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: 見出し, widget: string }
+              - name: rows
+                label: 行
+                label_singular: 行
+                widget: list
+                summary: '{{label}}'
+                fields:
+                  - { name: label, label: 項目名, widget: string }
+                  - { name: value, label: 内容（改行で複数行。行頭「- 」で補足を一段下げる）, widget: text }
+              - { name: note, label: 表の下の補足（任意）, widget: markdown, required: false, modes: [raw, rich_text] }
+          - name: faq
+            label: Q&A
+            widget: object
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: 見出し, widget: string }
+              - name: items
+                label: 質問
+                label_singular: 質問
+                widget: list
+                summary: '{{q}}'
+                fields:
+                  - { name: q, label: 質問, widget: string }
+                  - { name: a, label: 答え, widget: markdown, modes: [raw, rich_text] }
+          - name: links
+            label: リンク集
+            widget: object
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: 見出し, widget: string }
+              - { name: body, label: 説明（任意）, widget: markdown, required: false, modes: [raw, rich_text] }
+              - name: links
+                label: リンク
+                label_singular: リンク
+                widget: list
+                summary: '{{label}}'
+                fields:
+                  - { name: label, label: 表示名, widget: string }
+                  - { name: url, label: URL, widget: string }
+          - name: updates
+            label: 更新履歴
+            widget: object
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: 見出し, widget: string }
+              - name: items
+                label: 更新
+                label_singular: 更新
+                widget: list
+                summary: '{{date}}'
+                hint: 新しい更新を上に足してください
+                fields:
+                  - { name: date, label: 日付, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
+                  - { name: text, label: 内容（改行で複数行）, widget: text }
