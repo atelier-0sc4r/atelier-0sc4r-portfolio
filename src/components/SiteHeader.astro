@@ -4,9 +4,11 @@ import logoMark from '../assets/logo-mark.svg?url';
 import { site, socialLinks, getNumberedWorks, getNews } from '../data/site';
 import { editions } from '../data/editions';
 import Arrow from './Arrow.astro';
+import { getManuals } from '../data/manuals';
 
 const works = await getNumberedWorks();
 const news = await getNews();
+const manuals = await getManuals();
 const latest = works[0];
 const latestImg =
   latest?.work.data.cover &&
@@ -16,6 +18,7 @@ const nav = [
   { label: 'Home', href: '/', count: '' },
   { label: 'Works', href: '/works/', count: String(works.length).padStart(2, '0') },
   { label: 'News', href: '/news/', count: String(news.length).padStart(2, '0') },
+  { label: 'Manuals', href: '/manual/', count: String(manuals.length).padStart(2, '0') },
   { label: 'About', href: '/#about', count: '' },
   { label: 'Contact', href: '/contact/', count: '' },
 ];
@@ -225,6 +228,16 @@ const path = Astro.url.pathname;
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  /* 背の低い画面では、メニューがティッカーの上で切れないよう中でスクロールさせる */
+  @media (max-height: 760px) {
+    .menu {
+      max-height: calc(100svh - var(--header-h) - var(--ticker-h));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+    }
   }
   .menu[hidden] {
     display: flex;
