@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
-import { formatDate, site } from '../../data/site';
+import { formatDate } from '../../data/site';
 import { md } from '../../data/markdown';
 import { anchorIds, getManuals, specLines, ui, type ManualLang, type ManualLocale } from '../../data/manuals';
 
@@ -42,12 +42,13 @@ async function prepare(loc: ManualLocale) {
 }
 const langs: { key: ManualLang; data: Awaited<ReturnType<typeof prepare>> }[] = [{ key: 'ja', data: await prepare(ja) }];
 if (en) langs.push({ key: 'en', data: await prepare(en) });
-const titles = Object.fromEntries(langs.map((l) => [l.key, `${l.data.title} | ${site.name}`]));
+// ページのタイトル（大見出し・<title>）は英語で統一。英語版がなければ日本語
+const pageTitle = (en ?? ja).title;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<Base title={(en ?? ja).title} description={ja.lead?.split('\n')[0]}>
-  <script is:inline define:vars={{ hasEn: !!en, titles }}>
+<Base title={pageTitle} description={ja.lead?.split('\n')[0]}>
+  <script is:inline define:vars={{ hasEn: !!en }}>
     // 描画前に言語を決める：?lang= → 前回選んだ言語 → ブラウザの言語
     (function () {
       var l = null;
@@ -57,7 +58,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       if (l !== 'ja' && l !== 'en') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
       if (!hasEn) l = 'ja';
       document.documentElement.dataset.mlang = l;
-      document.title = titles[l];
     })();
   </script>
 
@@ -77,7 +77,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
                 </a>
               )}
             </p>
-            <h1>{data.title}</h1>
+            <h1 lang="en">{pageTitle}</h1>
             {data.leadHtml && <div class="lead" set:html={data.leadHtml} />}
             <div class="meta">
               <dl>
@@ -226,9 +226,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   const root = document.documentElement;
   const panes = () => [...document.querySelectorAll<HTMLElement>('[data-lang-pane]')];
   const activePane = () => panes().find((p) => p.dataset.langPane === root.dataset.mlang) ?? panes()[0];
-  const titles = Object.fromEntries(
-    panes().map((p) => [p.dataset.langPane, `${p.querySelector('h1')?.textContent ?? ''} | Atelier 0sc4r`]),
-  );
 
   let observer: IntersectionObserver | undefined;
   const watch = () => {
@@ -262,7 +259,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   const setLang = (l: string) => {
     const y = window.scrollY;
     root.dataset.mlang = l;
-    document.title = titles[l] ?? document.title;
     try {
       localStorage.setItem('osc:mlang', l);
     } catch {}
@@ -304,7 +300,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   const m = location.hash.match(/^#(ja|en)-/);
   if (m && m[1] !== root.dataset.mlang && panes().some((p) => p.dataset.langPane === m[1])) {
     root.dataset.mlang = m[1];
-    document.title = titles[m[1]];
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
   watch();
@@ -493,8 +488,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     text-wrap: balance;
   }
   /* 日本語の見出しは Bitcount に字がないので本文書体で。文節の途中で折り返さない */
-  .lang[lang='ja'] .block h2,
-  .lang[lang='ja'] h1 {
+  .lang[lang='ja'] .block h2 {
     font-family: var(--f-ja);
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -800,8 +794,12 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     color: var(--accent);
   }
 
-  /* ── スマホ：目次は上に貼りつく帯になり、押すと開く ── */
+  /* ── スマホ：目次は画面下（ティッカーの上）に固定した帯になり、押すと上に開く ── */
   @media (max-width: 900px) {
+    /* 帯のぶん、ページの最後（フッター）が隠れないように */
+    :global(body:has([data-manual])) {
+      padding-bottom: calc(var(--ticker-h) + 48px);
+    }
     .layout {
       grid-template-columns: 1fr;
       gap: 0;
@@ -809,15 +807,17 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       border-top: 0;
     }
     .toc {
-      top: var(--header-h);
-      z-index: 5;
+      position: fixed;
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: var(--ticker-h);
+      z-index: 40;
       max-height: none;
       overflow: visible;
-      margin: 0 calc(var(--gutter) * -1);
       padding: 0 var(--gutter);
       background: var(--ink);
       border-top: 1px solid var(--line-strong);
-      border-bottom: 1px solid var(--line);
     }
     .toc-toggle {
       appearance: none;
@@ -881,19 +881,23 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       position: absolute;
       left: 0;
       right: 0;
-      top: 100%;
-      max-height: min(70svh, 520px);
+      top: auto;
+      bottom: 100%;
+      max-height: min(60svh, 480px);
       overflow-y: auto;
-      padding: 4px var(--gutter) 12px;
+      overscroll-behavior: contain;
+      padding: 8px var(--gutter) 4px;
       background: var(--ink);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line-strong);
+      border-top: 1px solid var(--line-strong);
+    }
+    .toc-list li:last-child a {
+      border-bottom: 0;
     }
     .toc-toggle[aria-expanded='true'] + .toc-list {
       display: block;
     }
     .block {
-      scroll-margin-top: calc(var(--header-h) + 60px);
+      scroll-margin-top: calc(var(--header-h) + 12px);
     }
     .specs .row {
       grid-template-columns: 1fr;
