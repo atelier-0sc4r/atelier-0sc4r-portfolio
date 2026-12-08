@@ -142,7 +142,7 @@ Flat. Depth comes only from the 3D CDs (perspective tilt toward the cursor, disc
 - **Page transition**: black dots grow in a dithered grid to cover the screen, then shrink on the next page.
 - **Cursor**: ring + square dot, grows on links. Mouse only.
 - **Ticker**: fixed, fuchsia on deep plum, content repeated so the loop never shows a gap.
-- **Manual** (`/manual/[slug]/`): product manuals, a Read surface. Japanese and English panes in one page, chosen before paint (`?lang=` → last choice → browser language) and switched with a pill toggle. Sticky index on the left (track-list rows, current section in accent); below 900px it becomes a bar under the header that shows the current section and opens the list. Blocks: text, specs table (sub-notes indented with an L-mark), FAQ (`details`, + turns to ×), links, updates. Japanese headings use Zen Kaku Gothic New 500 (Bitcount has no kana).
+- **Manual** (`/manual/[slug]/`): product manuals, a Read surface. Japanese and English panes in one page, chosen before paint (`?lang=` → last choice → browser language) and switched with a pill toggle. Sticky index on the left (track-list rows, current section in accent); below 900px it becomes a bar fixed above the ticker that shows the current section and opens the list upward. The page title (h1, <title>) is always the English title in Bitcount. Blocks: text, specs table (sub-notes indented with an L-mark), FAQ (`details`, + turns to ×), links, updates. Japanese headings use Zen Kaku Gothic New 500 (Bitcount has no kana).
 - **Footer**: "More on BOOTH." in huge Bitcount, then a sitemap in columns, then a bottom row (©, sample world, back to top).
 
 ## Do's and Don'ts
