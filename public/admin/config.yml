@@ -182,67 +182,76 @@ collections:
         types:
           - name: text
             label: 文章
+            i18n: true
             widget: object
             summary: '{{title}}'
             fields:
-              - { name: title, label: 見出し, widget: string }
-              - { name: body, label: 本文, widget: markdown, modes: [raw, rich_text], hint: 'Enter 1 回で改行、空行で段落。箇条書きは「- 」、手順は「1. 」、リンクは [文字](URL)' }
+              - { name: title, label: 見出し, widget: string, i18n: true }
+              - { name: body, label: 本文, widget: markdown, modes: [raw, rich_text], hint: 'Enter 1 回で改行、空行で段落。箇条書きは「- 」、手順は「1. 」、リンクは [文字](URL)', i18n: true }
           - name: specs
             label: 仕様表
+            i18n: true
             widget: object
             summary: '{{title}}'
             fields:
-              - { name: title, label: 見出し, widget: string }
+              - { name: title, label: 見出し, widget: string, i18n: true }
               - name: rows
                 label: 行
+                i18n: true
                 label_singular: 行
                 widget: list
                 summary: '{{label}}'
                 fields:
-                  - { name: label, label: 項目名, widget: string }
-                  - { name: value, label: 内容（改行で複数行。行頭「- 」で補足を一段下げる）, widget: text }
-              - { name: note, label: 表の下の補足（任意）, widget: markdown, required: false, modes: [raw, rich_text] }
+                  - { name: label, label: 項目名, widget: string, i18n: true }
+                  - { name: value, label: 内容（改行で複数行。行頭「- 」で補足を一段下げる）, widget: text, i18n: true }
+              - { name: note, label: 表の下の補足（任意）, widget: markdown, required: false, modes: [raw, rich_text], i18n: true }
           - name: faq
             label: Q&A
+            i18n: true
             widget: object
             summary: '{{title}}'
             fields:
-              - { name: title, label: 見出し, widget: string }
+              - { name: title, label: 見出し, widget: string, i18n: true }
               - name: items
                 label: 質問
+                i18n: true
                 label_singular: 質問
                 widget: list
                 summary: '{{q}}'
                 fields:
-                  - { name: q, label: 質問, widget: string }
-                  - { name: a, label: 答え, widget: markdown, modes: [raw, rich_text] }
+                  - { name: q, label: 質問, widget: string, i18n: true }
+                  - { name: a, label: 答え, widget: markdown, modes: [raw, rich_text], i18n: true }
           - name: links
             label: リンク集
+            i18n: true
             widget: object
             summary: '{{title}}'
             fields:
-              - { name: title, label: 見出し, widget: string }
-              - { name: body, label: 説明（任意）, widget: markdown, required: false, modes: [raw, rich_text] }
+              - { name: title, label: 見出し, widget: string, i18n: true }
+              - { name: body, label: 説明（任意）, widget: markdown, required: false, modes: [raw, rich_text], i18n: true }
               - name: links
                 label: リンク
+                i18n: true
                 label_singular: リンク
                 widget: list
                 summary: '{{label}}'
                 fields:
-                  - { name: label, label: 表示名, widget: string }
-                  - { name: url, label: URL, widget: string }
+                  - { name: label, label: 表示名, widget: string, i18n: true }
+                  - { name: url, label: URL, widget: string, i18n: true }
           - name: updates
             label: 更新履歴
+            i18n: true
             widget: object
             summary: '{{title}}'
             fields:
-              - { name: title, label: 見出し, widget: string }
+              - { name: title, label: 見出し, widget: string, i18n: true }
               - name: items
                 label: 更新
+                i18n: true
                 label_singular: 更新
                 widget: list
                 summary: '{{date}}'
                 hint: 新しい更新を上に足してください
                 fields:
-                  - { name: date, label: 日付, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
-                  - { name: text, label: 内容（改行で複数行）, widget: text }
+                  - { name: date, label: 日付, widget: datetime, time_format: false, format: 'YYYY-MM-DD', i18n: true }
+                  - { name: text, label: 内容（改行で複数行）, widget: text, i18n: true }
