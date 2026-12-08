@@ -496,7 +496,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
 
   .prose {
-    max-width: 42em;
     font-size: 15px;
     line-height: 1.9;
   }
@@ -513,12 +512,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .prose :global(p) {
     margin: 0 0 1.1em;
   }
+  /* 強調：アクセント色で（**太字** で書いたところ） */
   .prose :global(strong) {
     font-weight: 500;
-    color: var(--paper);
-    font-family: var(--f-small);
-    letter-spacing: 0.06em;
-    font-size: 13px;
+    color: var(--accent);
   }
   .prose :global(a) {
     color: var(--accent);
@@ -606,9 +603,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     border-bottom: 1px solid var(--line);
   }
   .specs dt {
-    font: 12px / 1.7 var(--f-small);
-    letter-spacing: 0.1em;
-    color: var(--mute);
+    font: 13px / 1.7 var(--f-small);
+    letter-spacing: 0.08em;
+    color: var(--accent);
     padding-top: 2px;
   }
   .specs dd {
