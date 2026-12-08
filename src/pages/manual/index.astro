@@ -1,0 +1,88 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Arrow from '../../components/Arrow.astro';
+import { formatDate } from '../../data/site';
+import { getManuals } from '../../data/manuals';
+
+// 最終更新の新しい順
+const manuals = (
+  await Promise.all(
+    (await getManuals()).map(async (m) => ({
+      m,
+      work: m.data.ja.work ? await getEntry('works', m.data.ja.work) : undefined,
+    })),
+  )
+).sort((a, b) => (b.m.data.ja.updated?.valueOf() ?? 0) - (a.m.data.ja.updated?.valueOf() ?? 0));
+---
+
+<Base title="Manuals" description="Atelier 0sc4r の商品マニュアル — 仕様・導入方法・よくある質問。">
+  <div class="page">
+    <SectionHead id="manual-title" title="Manuals" level={1}>
+      <span slot="right" class="label">{manuals.length} ITEMS</span>
+    </SectionHead>
+    <ol class="rows">
+      {
+        manuals.map(({ m, work }) => (
+          <li>
+            <a class="row" href={`/manual/${m.id}/`}>
+              <span class="r-date">{m.data.ja.updated ? formatDate(m.data.ja.updated) : '—'}</span>
+              <span class="r-title">
+                {work?.data.title ?? m.data.en?.title ?? m.data.ja.title}
+                {work?.data.subtitle && <small lang="ja">{work.data.subtitle}</small>}
+              </span>
+              <span class="r-arrow" aria-hidden="true">
+                <Arrow />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: calc(var(--header-h) + 36px) var(--gutter) 64px;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 20px;
+    padding: 16px clamp(12px, 1.6vw, 24px);
+    border-bottom: 1px solid var(--line);
+  }
+  a.row:hover {
+    background: rgb(236 235 230 / 0.05);
+  }
+  .r-date {
+    font: 12px / 1 var(--f-small);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .r-title {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font: 20px / 1.2 var(--f-head);
+  }
+  .r-title small {
+    font: 13px / 1 var(--f-ja);
+    color: var(--mute);
+  }
+  .r-arrow {
+    color: var(--mute);
+  }
+  a.row:hover .r-arrow {
+    color: var(--accent);
+  }
+</style>
