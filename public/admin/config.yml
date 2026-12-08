@@ -162,7 +162,7 @@ collections:
         display_fields: ['{{title}}（{{subtitle}}）']
         i18n: duplicate
         hint: 作品ページに「MANUAL」ボタンが出ます
-      - { name: title, label: ページのタイトル, widget: string, i18n: true, hint: '例：Nebulowl Manual／ねびゅろーる マニュアル' }
+      - { name: title, label: ページのタイトル（英語。日英共通）, widget: string, i18n: duplicate, hint: '例：Nebulowl Manual。日本語表示でもこのタイトルを大見出しに使います' }
       - { name: lead, label: 冒頭の一文（任意）, widget: text, required: false, i18n: true }
       - { name: version, label: バージョン（任意）, widget: string, required: false, i18n: duplicate }
       - { name: updated, label: 最終更新日, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false, i18n: duplicate }
