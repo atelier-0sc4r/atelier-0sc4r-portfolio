@@ -51,7 +51,8 @@ const block = z.discriminatedUnion('type', [
     type: z.literal('specs'),
     title: z.string(),
     rows: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
-    note: z.string().optional(),
+    // 表の下の補足。1 つずつ枠に分けて並べる（見出しは任意）
+    notes: z.array(z.object({ title: z.string().optional(), body: z.string() })).default([]),
   }),
   // Q&A（答えは Markdown）
   z.object({
