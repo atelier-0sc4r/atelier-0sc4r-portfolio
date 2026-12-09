@@ -38,10 +38,12 @@ ja:
           value: |-
             Medium（PC）
             Poor（Quest / Android / iOS）
+          list: false
         - label: 必須VCCパッケージ
           value: |-
             VRChatSDK 3.10.6以上
             liltoon 2.3.4以上
+          list: false
         - label: 推奨VCCパッケージ
           value: |-
             Modular Avatar 1.18.1以上
@@ -50,6 +52,7 @@ ja:
             - 追加Exメニューに必要
             AAO: Avatar Optimizer 1.18.1以上
             - デフォルト衣装の部分削除や、着せ替え改変後の最適化に有用
+          list: false
         - label: ポリゴン数
           value: |-
             PC版総計：△64,982
@@ -58,22 +61,26 @@ ja:
             - 衣装総計：△36,610
             Mobile：△19,968
             - 修正などにより若干数値が異なる可能性がございます
+          list: false
         - label: Skinned Mesh Renderers
           value: |-
             PC：6
             Mobile：2
+          list: false
         - label: マテリアルスロット数
           value: |-
             PC：6
             Mobile：4
+          list: false
         - label: PhysBones Components
           value: |-
             PC：11
             Mobile：8
+          list: false
         - label: Synced Parameter
           value: 総計：8bit
+          list: false
         - label: シェイプキー
-          list: true
           value: |-
             表情用：300以上
             各種カスタム用シェイプキー
@@ -81,17 +88,19 @@ ja:
             high heel シェイプキー
             flat chest シェイプキー
             MMD用表情シェイプキー
-        - label: 表情アニメーション
           list: true
+        - label: 表情アニメーション
           value: |-
             メニューで切り替え可能な2セット分の表情アニメーションを実装済み
             独自アニメーター設計により、左右の手で先に変化させた表情を優先
             EXメニューから表情固定可能
             フェイストラッキング対応
+          list: true
         - label: シェーダー
           value: |-
             PC：liltoon
             Mobile：Toon Standard
+          list: false
         - label: Expression Menu
           value: |-
             Face Emote Lock
@@ -105,14 +114,15 @@ ja:
             Dance Face Off
             - 特定状況で表情アニメーションをカット
             Emote
+          list: false
         - label: 構築環境
           value: |-
             VRChatSDK 3.10.6
             liltoon 2.3.4
             Unity 2022.3.22f1
             Blender 5.0.1
+          list: false
         - label: その他
-          list: true
           value: |-
             VRCSDK3.0対応
             LipSync対応
@@ -123,6 +133,7 @@ ja:
             Modular Avatarで構築したデフォルト衣装の切替メニューを同梱
             素体あり
             フルボディトラッキング対応
+          list: true
       notes:
         - title: ''
           body: |-
@@ -184,7 +195,9 @@ ja:
       title: よくある質問
       items:
         - q: リップシンクが動かない！
-          a: プロジェクトのVRCSDKのバージョンを最新版に更新してください。（SDK3.10.6以降のみのLipSync設定を使用しております。）
+          a: |-
+            プロジェクトのVRCSDKのバージョンを最新版に更新してください。（SDK3.10.6以降のみのLipSync設定を使用しております。）
+            もしリップシンクが動かなくなってしまった場合は、VRChatSDKのバージョンを最新にし、Hierarchyからアバターを選択。InspectorにあるVRC Avatar Descriptorの中のLipSyncのモードを『Viseme Blend Shape Face Tracking』に設定してください。
         - q: 通常衣装の切り替えギミックはデフォルトで入っていないのですか？
           a: |-
             通常衣装を外し他の服に着せ替えてアバターを使う際に無駄となってしまうため、Modular Avatarを使った外部ギミックといたしました。
@@ -314,10 +327,12 @@ en:
           value: |-
             Medium (PC)
             Poor (Quest / Android / iOS)
+          list: false
         - label: Required VCC packages
           value: |-
             VRChat SDK 3.10.6 or later
             lilToon 2.3.4 or later
+          list: false
         - label: Recommended VCC packages
           value: |-
             Modular Avatar 1.18.1 or later
@@ -326,6 +341,7 @@ en:
             - Required for the extra Expression menus
             AAO: Avatar Optimizer 1.18.1 or later
             - Useful for removing parts of the default outfit and optimizing after outfit changes
+          list: false
         - label: Polygons
           value: |-
             PC total: △64,982
@@ -334,22 +350,26 @@ en:
             - Outfit total: △36,610
             Mobile: △19,968
             - Numbers may differ slightly after updates
+          list: false
         - label: Skinned Mesh Renderers
           value: |-
             PC: 6
             Mobile: 2
+          list: false
         - label: Material slots
           value: |-
             PC: 6
             Mobile: 4
+          list: false
         - label: PhysBones components
           value: |-
             PC: 11
             Mobile: 8
+          list: false
         - label: Synced parameters
           value: 'Total: 8 bits'
+          list: false
         - label: Shape keys
-          list: true
           value: |-
             300+ for expressions
             Custom shape keys
@@ -357,17 +377,19 @@ en:
             High-heel shape key
             Flat-chest shape key
             MMD expression shape keys
-        - label: Expression animations
           list: true
+        - label: Expression animations
           value: |-
             Two sets of expressions, switchable from the menu
             Custom animator: the expression triggered first by either hand takes priority
             Expressions can be locked from the Expression menu
             Face tracking support
+          list: true
         - label: Shader
           value: |-
             PC: lilToon
             Mobile: Toon Standard
+          list: false
         - label: Expression menu
           value: |-
             Face Emote Lock
@@ -381,14 +403,15 @@ en:
             Dance Face Off
             - Cuts expression animations in certain situations
             Emote
+          list: false
         - label: Built with
           value: |-
             VRChat SDK 3.10.6
             lilToon 2.3.4
             Unity 2022.3.22f1
             Blender 5.0.1
+          list: false
         - label: Other
-          list: true
           value: |-
             VRChat SDK 3.0
             Lip sync
@@ -399,6 +422,7 @@ en:
             Outfit toggle menu for the default outfit, built with Modular Avatar
             Base body included
             Full-body tracking support
+          list: true
       notes:
         - title: ''
           body: |-
