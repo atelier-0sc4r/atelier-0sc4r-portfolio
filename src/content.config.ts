@@ -50,7 +50,9 @@ const block = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('specs'),
     title: z.string(),
-    rows: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    rows: z
+      .array(z.object({ label: z.string(), value: z.string(), list: z.boolean().default(false) }))
+      .default([]),
     // 表の下の補足。1 つずつ枠に分けて並べる（見出しは任意）
     notes: z.array(z.object({ title: z.string().optional(), body: z.string() })).default([]),
   }),

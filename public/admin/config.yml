@@ -204,6 +204,7 @@ collections:
                 fields:
                   - { name: label, label: 項目名, widget: string, i18n: true }
                   - { name: value, label: 内容（改行で複数行。行頭「- 」で補足を一段下げる）, widget: text, i18n: true }
+                  - { name: list, label: 箇条書きで表示（1 行ずつ「・」を付ける）, widget: boolean, default: false, required: false, i18n: duplicate }
               - name: notes
                 label: 表の下の補足（任意）
                 i18n: true
