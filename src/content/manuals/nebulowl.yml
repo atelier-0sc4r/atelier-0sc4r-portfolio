@@ -73,6 +73,7 @@ ja:
         - label: Synced Parameter
           value: 総計：8bit
         - label: シェイプキー
+          list: true
           value: |-
             表情用：300以上
             各種カスタム用シェイプキー
@@ -81,6 +82,7 @@ ja:
             flat chest シェイプキー
             MMD用表情シェイプキー
         - label: 表情アニメーション
+          list: true
           value: |-
             メニューで切り替え可能な2セット分の表情アニメーションを実装済み
             独自アニメーター設計により、左右の手で先に変化させた表情を優先
@@ -110,6 +112,7 @@ ja:
             Unity 2022.3.22f1
             Blender 5.0.1
         - label: その他
+          list: true
           value: |-
             VRCSDK3.0対応
             LipSync対応
@@ -346,6 +349,7 @@ en:
         - label: Synced parameters
           value: 'Total: 8 bits'
         - label: Shape keys
+          list: true
           value: |-
             300+ for expressions
             Custom shape keys
@@ -354,6 +358,7 @@ en:
             Flat-chest shape key
             MMD expression shape keys
         - label: Expression animations
+          list: true
           value: |-
             Two sets of expressions, switchable from the menu
             Custom animator: the expression triggered first by either hand takes priority
@@ -383,6 +388,7 @@ en:
             Unity 2022.3.22f1
             Blender 5.0.1
         - label: Other
+          list: true
           value: |-
             VRChat SDK 3.0
             Lip sync

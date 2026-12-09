@@ -153,7 +153,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
                         {b.rows.map((r) => (
                           <div class="row">
                             <dt>{r.label}</dt>
-                            <dd>
+                            <dd class:list={[{ 'is-list': r.list }]}>
                               {specLines(r.value).map((l) =>
                                 l.sub ? <span class="sub">{l.text}</span> : <span class="main">{l.text}</span>,
                               )}
@@ -630,6 +630,23 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
   .lang[lang='en'] .specs dd {
     font-family: var(--f-ja);
+  }
+  /* 箇条書き：行頭に小さな四角（本文の箇条書きと同じ） */
+  .specs .is-list .main {
+    position: relative;
+    padding-left: 1.3em;
+  }
+  .specs .is-list .main::before {
+    content: '';
+    position: absolute;
+    left: 0.15em;
+    top: 0.78em;
+    width: 5px;
+    height: 5px;
+    background: var(--paper);
+  }
+  .specs .is-list .sub {
+    margin-left: 1.3em;
   }
   .specs .sub {
     position: relative;
